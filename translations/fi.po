@@ -366,8 +366,8 @@ msgid "Quick links"
 msgstr "Pikalinkit"
 
 msgctxt "Footer navigation screen reader name"
-msgid "Footer: @menu_name"
-msgstr "Alatunniste: @menu_name"
+msgid "@menu_name, footer"
+msgstr "@menu_name, alatunniste"
 
 msgctxt "TPR unit result card"
 msgid "Distance from the address you have given"
@@ -2184,8 +2184,8 @@ msgid "Close the notification"
 msgstr "Sulje ilmoitus"
 
 msgctxt "Header search landmark name"
-msgid "Header: search this site"
-msgstr "Ylätunniste: hae sivustolta"
+msgid "Search this site, header"
+msgstr "Hae sivustolta, ylätunniste"
 
 msgctxt "Search landmark name"
 msgid "Open jobs"
