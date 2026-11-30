@@ -2186,8 +2186,8 @@ msgid "Close the notification"
 msgstr "Stäng meddelandet"
 
 msgctxt "Header search landmark name"
-msgid "Header"
-msgstr "Sidhuvud"
+msgid "Header: search this site"
+msgstr "Sidhuvud: sök från webbplatsen"
 
 msgctxt "Search landmark name"
 msgid "Open jobs"

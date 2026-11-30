@@ -2184,8 +2184,8 @@ msgid "Close the notification"
 msgstr "Sulje ilmoitus"
 
 msgctxt "Header search landmark name"
-msgid "Header"
-msgstr "Ylätunniste"
+msgid "Header: search this site"
+msgstr "Ylätunniste: hae sivustolta"
 
 msgctxt "Search landmark name"
 msgid "Open jobs"
