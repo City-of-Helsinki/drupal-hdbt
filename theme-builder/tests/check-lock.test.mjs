@@ -47,7 +47,7 @@ describe('check-lock', () => {
     assert.match(stderr, /esbuild: \(none\) -> 0\.28\.0/);
     assert.match(stderr, /sass: \^1\.0\.0 -> \^1\.2\.0/);
     assert.match(stderr, /terser: \^5\.0\.0 -> \(removed\)/);
-    assert.match(stderr, /npm run update-theme-builder/);
+    assert.match(stderr, /npm install \.\.\/builder/);
   });
 
   it('passes without a lockfile or a locked builder', () => {

@@ -2,12 +2,13 @@
 /**
  * Checks that package-lock.json matches the theme builder dependencies.
  *
- * The theme builder is installed from a directory, and `npm ci` does not
- * compare the directory's package.json with the lockfile. When an hdbt update
- * changes the builder dependencies, `npm ci` would install the new builder
- * without them. Run this before the install to fail early instead.
+ * The theme builder is installed from a directory, and neither `npm ci` nor
+ * `npm i` compares the directory's package.json with the lockfile. When the
+ * builder dependencies change, they would install the new builder without
+ * them. hdbt runs this in its preinstall, so its CI fails until the hdbt
+ * lockfile is updated.
  *
- * Usage, from the theme or module directory:
+ * Usage, from the package directory:
  *   node <path to theme-builder>/tools/check-lock.mjs <path to theme-builder>
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -47,7 +48,7 @@ if (changes.length) {
     [
       'package-lock.json does not match the @hdbt/theme-builder dependencies:',
       ...changes,
-      'Run `npm run update-theme-builder` and commit package-lock.json.',
+      `Run \`npm install ${builderDir}\` and commit package-lock.json.`,
     ].join('\n'),
   );
   process.exit(1);

@@ -21,7 +21,6 @@ Requirements for developing:
 |---------------|-----------------------------------------------------------------------------------|
 | nvm use       | Uses correct Node version chosen for the theme compiler.                          |
 | npm ci        | Install dependencies exactly as locked. The `preinstall` script checks that the lockfile matches the theme builder. |
-| npm run update-theme-builder | Update `package-lock.json` after the theme builder dependencies changed. |
 | npm i         | Install dependencies and update `package-lock.json` when `package.json` changed.  |
 | npm run dev   | Compile styles and js for development environment. and watch file changes.        |
 | npm run build | Build packages for production. Minify CSS/JS.                                     |
