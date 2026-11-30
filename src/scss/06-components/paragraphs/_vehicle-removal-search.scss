@@ -2,6 +2,10 @@
   @include component-side-padding;
 }
 
+.vehicle-removal-search__past-removals {
+  margin-block-start: $spacing-double;
+}
+
 .vehicle-removal-search-form {
   .hdbt-search__dropdown--street-name {
     @include breakpoint($breakpoint-m) {

@@ -1844,6 +1844,20 @@ msgid "Subscribe to the Vehicle Removal Alert Service, and you'll be notified wh
 msgstr "Beställ Flyttningsvakten så får du besked när nya flyttningsuppmaningar som matchar din sökning blir tillgängliga."
 
 msgctxt "Vehicle removal search"
+msgid "There have been vehicle removal requests in the area that match your search"
+msgstr "Det har funnits flyttningsuppmaningar i området som motsvarar din sökning"
+
+msgctxt "Vehicle removal search"
+msgid "During the past year, 1 vehicle removal request matching your search criteria has been in effect."
+msgid_plural "During the past year, @count vehicle removal requests matching your search criteria have been in effect."
+msgstr[0] "Under det senaste året har 1 flyttningsuppmaning som motsvarade dina sökkriterier varit i kraft."
+msgstr[1] "Under det senaste året har @count flyttningsuppmaningar som motsvarade dina sökkriterier varit i kraft."
+
+msgctxt "Vehicle removal search"
+msgid "Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests."
+msgstr "Beställ Flyttningsvakt för att få information om nya flyttningsuppmaningar."
+
+msgctxt "Vehicle removal search"
 msgid "1 result"
 msgid_plural "@count results"
 msgstr[0] "1 resultat"

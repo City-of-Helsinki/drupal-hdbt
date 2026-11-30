@@ -12,7 +12,7 @@ export const MAP_FETCH_SIZE = 300;
 type MapSource = Pick<VehicleRemoval, 'notice_number' | 'map_url'>;
 
 // The index may return single values as arrays.
-const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value);
+export const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value);
 
 /**
  * Gets the notice number of a search hit.
@@ -29,9 +29,9 @@ export const getNoticeNumber = (hit: estypes.SearchHit<MapSource>): number | nul
 const useMapResults = () => {
   const url = drupalSettings?.helfi_react_search?.elastic_proxy_url;
   const query = useVehicleRemovalQuery({ size: MAP_FETCH_SIZE, from: 0, source: ['notice_number', 'map_url'] });
-  const fetcher = useMemo(() => getFetcher(url), [url]);
+  const fetcher = useMemo(() => getFetcher<estypes.SearchResponse<MapSource>>(url), [url]);
 
-  const { data, error, isLoading } = useSWR<estypes.SearchResponse<MapSource>>(query, fetcher, {
+  const { data, error, isLoading } = useSWR(query, fetcher, {
     revalidateOnFocus: false,
   });
 

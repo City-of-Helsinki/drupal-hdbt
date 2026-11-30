@@ -1842,6 +1842,20 @@ msgid "Subscribe to the Vehicle Removal Alert Service, and you'll be notified wh
 msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista, jotka vastaavat hakuasi."
 
 msgctxt "Vehicle removal search"
+msgid "There have been vehicle removal requests in the area that match your search"
+msgstr "Alueella on ollut hakuasi vastaavia siirtokehotuksia"
+
+msgctxt "Vehicle removal search"
+msgid "During the past year, 1 vehicle removal request matching your search criteria has been in effect."
+msgid_plural "During the past year, @count vehicle removal requests matching your search criteria have been in effect."
+msgstr[0] "Viimeisen vuoden aikana on ollut voimassa 1 siirtokehotus, joka vastasi hakuehtojasi."
+msgstr[1] "Viimeisen vuoden aikana on ollut voimassa @count siirtokehotusta, jotka vastasivat hakuehtojasi."
+
+msgctxt "Vehicle removal search"
+msgid "Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests."
+msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista."
+
+msgctxt "Vehicle removal search"
 msgid "1 result"
 msgid_plural "@count results"
 msgstr[0] "1 tulos"
