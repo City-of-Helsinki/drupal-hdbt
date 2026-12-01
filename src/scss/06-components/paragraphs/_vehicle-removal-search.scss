@@ -3,7 +3,11 @@
 }
 
 .vehicle-removal-search__past-removals {
-  margin-block-start: $spacing-double;
+  margin-block-start: $spacing-and-half;
+  
+  @include breakpoint($breakpoint-m) {
+    margin-block-start: $spacing-triple;
+  }
 }
 
 .vehicle-removal-search-form {
