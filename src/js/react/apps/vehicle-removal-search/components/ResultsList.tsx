@@ -212,7 +212,7 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
         >
           {pastRemovals.total > 0 && (
             <Notification
-              className='vehicle-removal-search__past-removals'
+              className='announcement vehicle-removal-search__past-removals'
               label={Drupal.t(
                 'There have been vehicle removal requests in the area that match your search',
                 {},
@@ -221,30 +221,32 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
               type='info'
               headingLevel={4}
             >
-              <p>
-                {Drupal.formatPlural(
-                  pastRemovals.total,
-                  'During the past year, 1 vehicle removal request matching your search criteria has been in effect.',
-                  'During the past year, @count vehicle removal requests matching your search criteria have been in effect.',
-                  {},
-                  { context: 'Vehicle removal search' },
-                )}
-              </p>
-              <ul>
-                {pastRemovals.items.map(({ id, address }) => (
-                  // The addresses are not translated.
-                  <li key={id} lang='fi'>
-                    {address}
-                  </li>
-                ))}
-              </ul>
-              <p>
-                {Drupal.t(
-                  'Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests.',
-                  {},
-                  { context: 'Vehicle removal search' },
-                )}
-              </p>
+              <div className='announcement__content-body'>
+                <p>
+                  {Drupal.formatPlural(
+                    pastRemovals.total,
+                    'During the past year, 1 vehicle removal request matching your search criteria has been in effect.',
+                    'During the past year, @count vehicle removal requests matching your search criteria have been in effect.',
+                    {},
+                    { context: 'Vehicle removal search' },
+                  )}
+                </p>
+                <ul>
+                  {pastRemovals.items.map(({ id, address }) => (
+                    // The addresses are not translated.
+                    <li key={id} lang='fi'>
+                      {address}
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  {Drupal.t(
+                    'Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests.',
+                    {},
+                    { context: 'Vehicle removal search' },
+                  )}
+                </p>
+              </div>
             </Notification>
           )}
         </ResultsEmpty>

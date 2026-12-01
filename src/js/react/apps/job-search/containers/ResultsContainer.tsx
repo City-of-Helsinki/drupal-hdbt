@@ -92,28 +92,31 @@ const ResultsContainer = () => {
                 )}
                 type='info'
                 headingLevel={4}
+                className='announcement'
               >
-                <p>
-                  {Drupal.formatPlural(
-                    unpublishedTitles.length,
-                    'In the last six months, there has been one job listing that matches your search criteria.',
-                    'In the last six months, there have been @count job listings that match your search criteria.',
-                    {},
-                    { context: 'Job listing search' },
-                  )}
-                </p>
-                <ul>
-                  {unpublishedTitles.map((title) => (
-                    <li key={title}>{title}</li>
-                  ))}
-                </ul>
-                <p>
-                  {Drupal.t(
-                    'Subscribe to the search alert to receive notifications about new job listings.',
-                    {},
-                    { context: 'Job listing search' },
-                  )}
-                </p>
+                <div className='announcement__content-body'>
+                  <p>
+                    {Drupal.formatPlural(
+                      unpublishedTitles.length,
+                      'In the last six months, there has been one job listing that matches your search criteria.',
+                      'In the last six months, there have been @count job listings that match your search criteria.',
+                      {},
+                      { context: 'Job listing search' },
+                    )}
+                  </p>
+                  <ul>
+                    {unpublishedTitles.map((title) => (
+                      <li key={title}>{title}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    {Drupal.t(
+                      'Subscribe to the search alert to receive notifications about new job listings.',
+                      {},
+                      { context: 'Job listing search' },
+                    )}
+                  </p>
+                </div>
               </Notification>
             </div>
           )}

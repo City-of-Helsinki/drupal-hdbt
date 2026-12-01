@@ -79,3 +79,11 @@ $-announcement-link-padding: $spacing-three-quarters;
 .is-front:not(:has(.hds-breadcrumb)) .announcement:not(.js-announcement--hide) {
   margin-block-start: $spacing;
 }
+
+.announcement__content-body ul {
+  margin-block: $spacing;
+
+  li+li {
+    margin-block-start: $spacing-half;
+  }
+}
