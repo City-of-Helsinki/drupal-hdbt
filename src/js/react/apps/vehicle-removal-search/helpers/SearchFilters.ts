@@ -13,7 +13,7 @@ export const hasSelections = ({ streets, postalCodes, parkingZones }: Selections
   streets.length > 0 || postalCodes.length > 0 || parkingZones.length > 0;
 
 /**
- * Gets the queries for the selected filters. A result matches if it matches any of them.
+ * Gets the queries for the selected filters. A result matches if it matches any of the filters.
  */
 export const getSelectionQueries = ({
   streets,
@@ -38,7 +38,7 @@ export const getSelectionQueries = ({
 };
 
 /**
- * Gets a query for the selected filters, limited to removals within the given validity range.
+ * Gets a query for removals that match the selected filters and the given valid_to range.
  */
 export const getFilteredQuery = (
   selections: Selections,
