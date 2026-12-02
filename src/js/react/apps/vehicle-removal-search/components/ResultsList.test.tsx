@@ -134,10 +134,19 @@ describe('ResultsList', () => {
       expect(await screen.findByText(pastLabel)).not.toBeNull();
       expect(
         screen.getByText(
-          'During the past year, 12 vehicle removal requests matching your search criteria have been in effect.',
+          /During the past year, 12 vehicle removal requests matching your search criteria have been in effect\./,
         ),
       ).not.toBeNull();
       expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Street 0', 'Street 1']);
+      expect(screen.getByText(/The list shows the five most recent vehicle removal requests\./)).not.toBeNull();
+    });
+
+    test('does not tell that the list is limited when it shows all past removals', async () => {
+      mockFetch(2);
+      renderEmpty([street]);
+
+      expect(await screen.findByText(pastLabel)).not.toBeNull();
+      expect(screen.queryByText(/The list shows the five most recent/)).toBeNull();
     });
 
     test('shows nothing when there are no past removals', async () => {

@@ -2,14 +2,12 @@ import type { estypes } from '@elastic/elasticsearch';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import useSWR from 'swr';
+import { pastResultsSize } from '@/react/common/constants/pastResultsSize';
 import { getFetcher } from '../helpers/Fetcher';
 import { ACTIVE_LIMIT, getFilteredQuery } from '../helpers/SearchFilters';
 import { type SearchState, submittedStateAtom } from '../store';
 import type VehicleRemoval from '../types/VehicleRemoval';
 import { first } from './useMapResults';
-
-// How many of the latest past removals are listed.
-export const PAST_REMOVALS_SIZE = 5;
 
 type PastVehicleRemoval = Pick<VehicleRemoval, 'address'>;
 
@@ -25,7 +23,7 @@ export type PastVehicleRemovals = {
  */
 export const getPastVehicleRemovalsQuery = (submittedState: SearchState): string =>
   JSON.stringify({
-    size: PAST_REMOVALS_SIZE,
+    size: pastResultsSize.vehicleRemovals,
     _source: ['address'],
     track_total_hits: true,
     query: getFilteredQuery(submittedState, { lt: ACTIVE_LIMIT }),

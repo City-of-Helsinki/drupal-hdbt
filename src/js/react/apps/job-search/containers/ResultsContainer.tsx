@@ -1,6 +1,7 @@
 import { Notification } from 'hds-react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type SyntheticEvent, useRef } from 'react';
+import { pastResultsSize } from '@/react/common/constants/pastResultsSize';
 import { GhostList } from '@/react/common/GhostList';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import Pagination from '@/react/common/Pagination';
@@ -49,7 +50,7 @@ const ResultsContainer = () => {
   const { results, jobs, total } = hasResults ? handleResults(data) : { results: [], jobs: 0, total: 0 };
 
   // Fetch unpublished listings that match the same search criteria, only when the main search returns nothing.
-  const unpublishedTitles = useUnpublishedFallback(!isSearching && !resultsError && total === 0);
+  const unpublished = useUnpublishedFallback(!isSearching && !resultsError && total === 0);
   const jobCount = Number(jobs) || 0;
 
   const getResults = () => {
@@ -82,7 +83,7 @@ const ResultsContainer = () => {
               { context: 'React search: no search results' },
             )}
           </p>
-          {unpublishedTitles.length > 0 && (
+          {unpublished.total > 0 && (
             <div className='job-search__unpublished-matches'>
               <Notification
                 label={Drupal.t(
@@ -97,15 +98,21 @@ const ResultsContainer = () => {
                 <div className='announcement__content-body'>
                   <p>
                     {Drupal.formatPlural(
-                      unpublishedTitles.length,
+                      unpublished.total,
                       'In the last six months, there has been one job listing that matches your search criteria.',
                       'In the last six months, there have been @count job listings that match your search criteria.',
                       {},
                       { context: 'Job listing search' },
                     )}
+                    {unpublished.total > pastResultsSize.jobListings &&
+                      ` ${Drupal.t(
+                        'The list shows the 20 most recent job listings.',
+                        {},
+                        { context: 'Job listing search' },
+                      )}`}
                   </p>
                   <ul>
-                    {unpublishedTitles.map((title) => (
+                    {unpublished.titles.map((title) => (
                       <li key={title}>{title}</li>
                     ))}
                   </ul>

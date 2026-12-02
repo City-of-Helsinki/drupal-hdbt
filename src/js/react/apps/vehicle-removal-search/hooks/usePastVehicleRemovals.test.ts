@@ -1,6 +1,7 @@
 import type { Option } from 'hds-react';
 import { describe, expect, test } from 'vitest';
-import { getPastVehicleRemovalsQuery, PAST_REMOVALS_SIZE } from './usePastVehicleRemovals';
+import { pastResultsSize } from '@/react/common/constants/pastResultsSize';
+import { getPastVehicleRemovalsQuery } from './usePastVehicleRemovals';
 
 const option = (value: string) => ({ value, label: value }) as Option;
 
@@ -16,7 +17,7 @@ describe('getPastVehicleRemovalsQuery', () => {
     );
 
     expect(query).toEqual({
-      size: PAST_REMOVALS_SIZE,
+      size: pastResultsSize.vehicleRemovals,
       _source: ['address'],
       track_total_hits: true,
       query: {

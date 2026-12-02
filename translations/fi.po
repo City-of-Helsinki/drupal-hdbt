@@ -1852,6 +1852,10 @@ msgstr[0] "Viimeisen vuoden aikana on ollut voimassa 1 siirtokehotus, joka vasta
 msgstr[1] "Viimeisen vuoden aikana on ollut voimassa @count siirtokehotusta, jotka vastasivat hakuehtojasi."
 
 msgctxt "Vehicle removal search"
+msgid "The list shows the five most recent vehicle removal requests."
+msgstr "Listassa on viisi viimeisintä siirtokehotusta."
+
+msgctxt "Vehicle removal search"
 msgid "Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests."
 msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista."
 
@@ -2176,6 +2180,10 @@ msgid "In the last six months, there has been one job listing that matches your 
 msgid_plural "In the last six months, there have been @count job listings that match your search criteria."
 msgstr[0] "Viimeisen puolen vuoden aikana on ollut avoinna yksi ilmoitus, joka vastasi hakuehtojasi."
 msgstr[1] "Viimeisen puolen vuoden aikana on ollut avoinna @count ilmoitusta, jotka vastasivat hakuehtojasi."
+
+msgctxt "Job listing search"
+msgid "The list shows the 20 most recent job listings."
+msgstr "Listassa on 20 viimeisintä ilmoitusta."
 
 msgctxt "Job listing search"
 msgid "Subscribe to the search alert to receive notifications about new job listings."

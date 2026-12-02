@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { pastResultsSize } from '@/react/common/constants/pastResultsSize';
 import { GhostList } from '@/react/common/GhostList';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import LoadingOverlay from '@/react/common/LoadingOverlay';
@@ -230,6 +231,12 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
                     {},
                     { context: 'Vehicle removal search' },
                   )}
+                  {pastRemovals.total > pastResultsSize.vehicleRemovals &&
+                    ` ${Drupal.t(
+                      'The list shows the five most recent vehicle removal requests.',
+                      {},
+                      { context: 'Vehicle removal search' },
+                    )}`}
                 </p>
                 <ul>
                   {pastRemovals.items.map(({ id, address }) => (

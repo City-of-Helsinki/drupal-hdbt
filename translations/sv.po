@@ -1854,6 +1854,10 @@ msgstr[0] "Under det senaste året har 1 flyttningsuppmaning som motsvarade dina
 msgstr[1] "Under det senaste året har @count flyttningsuppmaningar som motsvarade dina sökkriterier varit i kraft."
 
 msgctxt "Vehicle removal search"
+msgid "The list shows the five most recent vehicle removal requests."
+msgstr "Listan visar de fem senaste flyttningsuppmaningarna."
+
+msgctxt "Vehicle removal search"
 msgid "Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests."
 msgstr "Beställ Flyttningsvakt för att få information om nya flyttningsuppmaningar."
 
@@ -2178,6 +2182,10 @@ msgid "In the last six months, there has been one job listing that matches your 
 msgid_plural "In the last six months, there have been @count job listings that match your search criteria."
 msgstr[0] "Under det senaste halvåret har det funnits en öppen annons som motsvarar dina sökvillkor."
 msgstr[1] "Under det senaste halvåret har det funnits @count öppna annonser som motsvarar dina sökvillkor."
+
+msgctxt "Job listing search"
+msgid "The list shows the 20 most recent job listings."
+msgstr "Listan visar de 20 senaste annonserna."
 
 msgctxt "Job listing search"
 msgid "Subscribe to the search alert to receive notifications about new job listings."
