@@ -2174,8 +2174,8 @@ msgid "Advisory services search"
 msgstr "Rådgivningstjänstersökning"
 
 msgctxt "Job listing search"
-msgid "We have had open job listings that match your search criteria."
-msgstr "Vi har haft öppna annonser som motsvarar dina sökvillkor."
+msgid "We have had open job listings that match your search criteria"
+msgstr "Vi har haft öppna annonser som motsvarar dina sökvillkor"
 
 msgctxt "Job listing search"
 msgid "In the last six months, there has been one job listing that matches your search criteria."

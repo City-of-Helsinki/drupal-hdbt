@@ -87,7 +87,7 @@ const ResultsContainer = () => {
             <div className='job-search__unpublished-matches'>
               <Notification
                 label={Drupal.t(
-                  'We have had open job listings that match your search criteria.',
+                  'We have had open job listings that match your search criteria',
                   {},
                   { context: 'Job listing search' },
                 )}
