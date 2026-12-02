@@ -8,10 +8,13 @@ import LocalStorageManager from './localStorageManager';
         return;
       }
 
-      // Move the DOM element with id 'block-surveys' right after the dialog-off-canvas-main-canvas if it is present.
-      // If not move it as last element inside the body element so that the header (h1, h2, etc.) structure will be
-      // correct.
-      const blockSurveys = document.getElementById('block-surveys');
+      const survey = document.getElementById('helfi-survey__container');
+
+      // Move the surveys block right after the dialog-off-canvas-main-canvas if it is present. If not move it as last
+      // element inside the body element so that the header (h1, h2, etc.) structure will be correct. This also keeps
+      // the survey outside the main canvas, which is set inert while the survey is open.
+      // The block is resolved from the survey container, so it works regardless of the block's machine name.
+      const blockSurveys = document.getElementById('block-surveys') || survey?.closest('[id^="block-"]') || survey;
       const offCanvas = document.getElementById('dialog-off-canvas-main-canvas');
       if (blockSurveys) {
         if (offCanvas) {
@@ -21,7 +24,6 @@ import LocalStorageManager from './localStorageManager';
         }
       }
 
-      const survey = document.getElementById('helfi-survey__container');
       if (!survey) return;
 
       const root = document.documentElement;
