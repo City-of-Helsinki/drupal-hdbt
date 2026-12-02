@@ -215,91 +215,111 @@ $-menu-item-margin: (2 * $-inner-item-spacing - $-menu-item-padding); // Adjust 
 }
 
 // Section navigation special-case
+// The section navigation is a collapsible menu on small screens and a regular
+// sidebar navigation from $breakpoint-l up. The styles are mobile first, so the
+// desktop styles restore the regular sidebar navigation styles.
 
 $section-navigation-toggle-button-size: 54px;
 
 .sidebar-navigation--section-navigation {
-  @include breakpoint(max-width $breakpoint-l) {
-    background-color: $color-black-5;
-    display: block;
+  background-color: $color-black-5;
+  display: block;
+
+  @include breakpoint($breakpoint-l) {
+    background-color: transparent;
   }
 
   .menu__toggle-button {
-    @include breakpoint(max-width $breakpoint-l) {
-      margin-right: -10px; // Align the button with the first menu toggle button.
+    margin-right: -10px; // Align the button with the first menu toggle button.
+
+    @include breakpoint($breakpoint-l) {
+      margin-right: 0;
     }
   }
 
   .menu--level-0 {
-    @include breakpoint(max-width $breakpoint-l) {
-      padding-left: $spacing;
-      padding-right: $spacing;
+    padding-left: $spacing;
+    padding-right: $spacing;
+
+    @include breakpoint($breakpoint-l) {
+      padding-left: 0;
+      padding-right: 0;
     }
   }
 
   .menu--level-0 > .menu__item:last-child {
-    @include breakpoint(max-width $breakpoint-l) {
-      border-bottom: 0;
+    border-bottom: 0;
+
+    @include breakpoint($breakpoint-l) {
+      border-bottom: 1px solid $color-black-20;
     }
   }
 
   .menu__item--item-below > .menu__link-wrapper {
-    @include breakpoint(max-width $breakpoint-l) {
-      padding-right: 0;
-    }
+    padding-right: 0;
   }
 }
 
 .section-navigation__title {
-  @include breakpoint(max-width $breakpoint-l) {
-    @include font('h5');
-    background-color: $color-black-5;
-    border-bottom: 0 none;
-    flex-grow: 1;
-    margin-top: 0;
-    padding: 0;
+  @include font('h5');
+  background-color: $color-black-5;
+  border-bottom: 0 none;
+  flex-grow: 1;
+  margin-top: 0;
+  padding: 0;
+
+  @include breakpoint($breakpoint-l) {
+    @include font('h4');
+    background-color: transparent;
+    border-bottom: 2px solid $color-black;
   }
 
   a {
-    @include breakpoint(max-width $breakpoint-l) {
-      margin-bottom: 0;
-      margin-top: 0;
-      padding-left: $spacing;
-      padding-right: $spacing;
+    margin-bottom: 0;
+    margin-top: 0;
+    padding-left: $spacing;
+    padding-right: $spacing;
+
+    @include breakpoint($breakpoint-l) {
+      padding-left: 0;
+      padding-right: 0;
     }
   }
 
   a::before {
-    @include breakpoint(max-width $breakpoint-l) {
-      display: none;
+    display: none;
+
+    @include breakpoint($breakpoint-l) {
+      display: flex;
     }
   }
 }
 
 .section-navigation__header {
-  @include breakpoint(max-width $breakpoint-l) {
-    @include font('body');
-    align-items: stretch;
-    display: flex;
+  @include font('body');
+  align-items: stretch;
+  display: flex;
+
+  @include breakpoint($breakpoint-l) {
+    display: block;
   }
 
   .section-navigation__toggle-wrapper {
-    @include breakpoint(max-width $breakpoint-l) {
-      align-items: center;
-      background-color: $color-silver;
-      display: flex;
+    align-items: center;
+    background-color: $color-silver;
+    display: flex;
+
+    @include breakpoint($breakpoint-l) {
+      display: none;
     }
   }
 
   .menu__toggle-button {
+    background-color: $color-silver;
     display: none;
-
-    @include breakpoint(max-width $breakpoint-l) {
-      background-color: $color-silver;
-      height: $section-navigation-toggle-button-size;
-      margin-right: 0;
-      width: $section-navigation-toggle-button-size;
-    }
+    height: $section-navigation-toggle-button-size;
+    margin-right: 0;
+    width: $section-navigation-toggle-button-size;
 
     &::before {
       display: none;
@@ -308,43 +328,47 @@ $section-navigation-toggle-button-size: 54px;
 }
 
 :where(html.js) .section-navigation__header .menu__toggle-button {
-  @include breakpoint(max-width $breakpoint-l) {
-    display: block;
+  display: block;
+
+  @include breakpoint($breakpoint-l) {
+    display: none;
   }
 }
 
 .section-navigation__menu-wrapper {
-  @include breakpoint(max-width $breakpoint-l) {
-    display: block;
+  display: block;
 
-    :where(html.js) & {
-      display: none;
+  :where(html.js) & {
+    display: none;
+
+    @include breakpoint($breakpoint-l) {
+      display: block;
     }
   }
 
   .menu__toggle-button::before {
-    @include breakpoint(max-width $breakpoint-l) {
-      background-color: $color-silver;
+    background-color: $color-silver;
+
+    @include breakpoint($breakpoint-l) {
+      background-color: $color-black-5;
     }
   }
 }
 
 .sidebar-navigation--section-navigation--open {
   .sidebar-navigation__title {
-    @include breakpoint(max-width $breakpoint-l) {
-      background-color: $color-silver;
+    background-color: $color-silver;
+
+    @include breakpoint($breakpoint-l) {
+      background-color: transparent;
     }
   }
 
   .section-navigation__header .menu__toggle-button .hel-icon {
-    @include breakpoint(max-width $breakpoint-l) {
-      transform: rotate(180deg);
-    }
+    transform: rotate(180deg);
   }
 
   .section-navigation__menu-wrapper {
-    @include breakpoint(max-width $breakpoint-l) {
-      display: block;
-    }
+    display: block;
   }
 }
