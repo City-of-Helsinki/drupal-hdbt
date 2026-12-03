@@ -6,10 +6,11 @@
   "license": "MIT",
   "repository": "github:City-of-Helsinki/drupal-hdbt",
   "@comment scripts": [
-    "Every script below runs inside a disposable Node container via the sandbox command."
+    "Every script below runs inside a disposable Node container via the sandbox command.",
+    "preinstall removes the theme-builder copy so npm i copies the current files, and checks that package-lock.json matches the theme-builder dependencies. After changing them, run npm install ./theme-builder and commit package-lock.json."
   ],
   "scripts": {
-    "preinstall": "rm -rf node_modules/@hdbt/theme-builder && npm install ./theme-builder --loglevel=silent",
+    "preinstall": "rm -rf node_modules/@hdbt/theme-builder && node theme-builder/tools/check-lock.mjs ./theme-builder",
     "dev": "sandbox node theme-builder.mjs --watch --dev",
     "build": "sandbox sh -c 'npm run format:js --loglevel=silent && npm run lint -s && npm run validate-ts && node theme-builder.mjs'",
     "lint:scss": "sandbox npx stylelint \"src/scss/**/*.scss\" --config node_modules/@hdbt/theme-builder/.stylelintrc.yaml --formatter string --fix",
