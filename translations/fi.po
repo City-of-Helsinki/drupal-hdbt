@@ -1842,6 +1842,24 @@ msgid "Subscribe to the Vehicle Removal Alert Service, and you'll be notified wh
 msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista, jotka vastaavat hakuasi."
 
 msgctxt "Vehicle removal search"
+msgid "There have been vehicle removal requests in the area that match your search"
+msgstr "Alueella on ollut hakuasi vastaavia siirtokehotuksia"
+
+msgctxt "Vehicle removal search"
+msgid "During the past year, 1 vehicle removal request matching your search criteria has been in effect."
+msgid_plural "During the past year, @count vehicle removal requests matching your search criteria have been in effect."
+msgstr[0] "Viimeisen vuoden aikana on ollut voimassa 1 siirtokehotus, joka vastasi hakuehtojasi."
+msgstr[1] "Viimeisen vuoden aikana on ollut voimassa @count siirtokehotusta, jotka vastasivat hakuehtojasi."
+
+msgctxt "Vehicle removal search"
+msgid "The list shows the five most recent vehicle removal requests."
+msgstr "Listassa on viisi viimeisintä siirtokehotusta."
+
+msgctxt "Vehicle removal search"
+msgid "Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests."
+msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista."
+
+msgctxt "Vehicle removal search"
 msgid "1 result"
 msgid_plural "@count results"
 msgstr[0] "1 tulos"
@@ -2154,14 +2172,18 @@ msgid "Advisory services search"
 msgstr "Neuvontapalveluhaku"
 
 msgctxt "Job listing search"
-msgid "We have had open job listings that match your search criteria."
-msgstr "Meillä on ollut avoinna hakuasi vastaavia ilmoituksia."
+msgid "We have had open job listings that match your search criteria"
+msgstr "Meillä on ollut avoinna hakuasi vastaavia ilmoituksia"
 
 msgctxt "Job listing search"
 msgid "In the last six months, there has been one job listing that matches your search criteria."
 msgid_plural "In the last six months, there have been @count job listings that match your search criteria."
 msgstr[0] "Viimeisen puolen vuoden aikana on ollut avoinna yksi ilmoitus, joka vastasi hakuehtojasi."
 msgstr[1] "Viimeisen puolen vuoden aikana on ollut avoinna @count ilmoitusta, jotka vastasivat hakuehtojasi."
+
+msgctxt "Job listing search"
+msgid "The list shows the 20 most recent job listings."
+msgstr "Listassa on 20 viimeisintä ilmoitusta."
 
 msgctxt "Job listing search"
 msgid "Subscribe to the search alert to receive notifications about new job listings."

@@ -1,7 +1,9 @@
 import type { estypes } from '@elastic/elasticsearch';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { Option } from 'hds-react';
 import { createStore, Provider } from 'jotai';
-import { describe, expect, test, vi } from 'vitest';
+import { SWRConfig } from 'swr';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { submittedStateAtom } from '../store';
 import type VehicleRemoval from '../types/VehicleRemoval';
 import ResultsList from './ResultsList';
@@ -87,5 +89,82 @@ describe('ResultsList', () => {
     expect(pager()).not.toBeNull();
 
     globalThis.fetch = originalFetch;
+  });
+
+  describe('past removals', () => {
+    const originalFetch = globalThis.fetch;
+    const pastLabel = 'There have been vehicle removal requests in the area that match your search';
+
+    afterEach(() => {
+      globalThis.fetch = originalFetch;
+    });
+
+    const mockFetch = (total: number) => {
+      const past = response(Math.min(total, 2));
+      past.hits.total = { value: total, relation: 'eq' };
+      // The index returns the address as an array.
+      for (const pastHit of past.hits.hits) {
+        Object.assign(pastHit._source ?? {}, { address: [pastHit._source?.address] });
+      }
+      const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify(past))));
+      globalThis.fetch = fetchMock;
+      return fetchMock;
+    };
+
+    const renderEmpty = (streets: Option[]) => {
+      const store = createStore();
+      store.set(submittedStateAtom, { streets, postalCodes: [], parkingZones: [], page: 1 });
+
+      return render(
+        // A fresh cache for each test.
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <Provider store={store}>
+            <ResultsList {...baseProps} data={response(0)} />
+          </Provider>
+        </SWRConfig>,
+      );
+    };
+
+    const street = { value: 'Street 0', label: 'Street 0' } as Option;
+
+    test('lists past removals when the search has no results', async () => {
+      mockFetch(12);
+      renderEmpty([street]);
+
+      expect(await screen.findByText(pastLabel)).not.toBeNull();
+      expect(
+        screen.getByText(
+          /During the past year, 12 vehicle removal requests matching your search criteria have been in effect\./,
+        ),
+      ).not.toBeNull();
+      expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Street 0', 'Street 1']);
+      expect(screen.getByText(/The list shows the five most recent vehicle removal requests\./)).not.toBeNull();
+    });
+
+    test('does not tell that the list is limited when it shows all past removals', async () => {
+      mockFetch(2);
+      renderEmpty([street]);
+
+      expect(await screen.findByText(pastLabel)).not.toBeNull();
+      expect(screen.queryByText(/The list shows the five most recent/)).toBeNull();
+    });
+
+    test('shows nothing when there are no past removals', async () => {
+      const fetchMock = mockFetch(0);
+      renderEmpty([street]);
+
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      // Let the response render.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      expect(screen.queryByText(pastLabel)).toBeNull();
+    });
+
+    test('does not fetch past removals without filters', () => {
+      const fetchMock = mockFetch(12);
+      renderEmpty([]);
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByText(pastLabel)).toBeNull();
+    });
   });
 });
