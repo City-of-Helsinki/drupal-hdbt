@@ -1,5 +1,5 @@
 {{ attach_library('hdbt/hide-announcements') }}
-<div{{ attributes }}>
+<div{{ attributes.setAttribute('data-hdbt-selector', 'announcements') }}>
   {{ title_prefix }}
   {% if label %}
     <h2{{ title_attributes }}>{{ label }}</h2>
