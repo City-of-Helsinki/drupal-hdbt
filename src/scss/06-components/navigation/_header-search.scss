@@ -40,7 +40,7 @@
   margin: auto;
   max-width: 588px; // As in designs.
   padding-block-end: $spacing-sextuple;
-  
+
   .header-search__title {
     margin-block-end: $spacing-and-half;
   }
@@ -71,4 +71,12 @@
   margin-bottom: $spacing-half;
 
   @include font('special.large_link');
+}
+
+// Hide search in static-copy
+html:has(#static-copy-timestamp) {
+  .nav-toggle--search,
+  .nav-toggle-dropdown--search {
+    display: none;
+  }
 }
