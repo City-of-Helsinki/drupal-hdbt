@@ -1854,7 +1854,7 @@ msgstr[0] "Under det senaste året har 1 flyttningsuppmaning som motsvarade dina
 msgstr[1] "Under det senaste året har @count flyttningsuppmaningar som motsvarade dina sökkriterier varit i kraft."
 
 msgctxt "Vehicle removal search"
-msgid "The list shows the five most recent vehicle removal requests."
+msgid "The list contains the five most recent removal requests."
 msgstr "Listan visar de fem senaste flyttningsuppmaningarna."
 
 msgctxt "Vehicle removal search"
@@ -2184,7 +2184,7 @@ msgstr[0] "Under det senaste halvåret har det funnits en öppen annons som mots
 msgstr[1] "Under det senaste halvåret har det funnits @count öppna annonser som motsvarar dina sökvillkor."
 
 msgctxt "Job listing search"
-msgid "The list shows the 20 most recent job listings."
+msgid "The list contains the 20 most recent listings."
 msgstr "Listan visar de 20 senaste annonserna."
 
 msgctxt "Job listing search"

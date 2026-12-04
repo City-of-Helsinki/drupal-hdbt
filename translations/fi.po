@@ -1852,7 +1852,7 @@ msgstr[0] "Viimeisen vuoden aikana on ollut voimassa 1 siirtokehotus, joka vasta
 msgstr[1] "Viimeisen vuoden aikana on ollut voimassa @count siirtokehotusta, jotka vastasivat hakuehtojasi."
 
 msgctxt "Vehicle removal search"
-msgid "The list shows the five most recent vehicle removal requests."
+msgid "The list contains the five most recent removal requests."
 msgstr "Listassa on viisi viimeisintä siirtokehotusta."
 
 msgctxt "Vehicle removal search"
@@ -2182,7 +2182,7 @@ msgstr[0] "Viimeisen puolen vuoden aikana on ollut avoinna yksi ilmoitus, joka v
 msgstr[1] "Viimeisen puolen vuoden aikana on ollut avoinna @count ilmoitusta, jotka vastasivat hakuehtojasi."
 
 msgctxt "Job listing search"
-msgid "The list shows the 20 most recent job listings."
+msgid "The list contains the 20 most recent listings."
 msgstr "Listassa on 20 viimeisintä ilmoitusta."
 
 msgctxt "Job listing search"
