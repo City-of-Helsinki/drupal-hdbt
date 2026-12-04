@@ -40,7 +40,7 @@
   margin: auto;
   max-width: 588px; // As in designs.
   padding-block-end: $spacing-sextuple;
-  
+
   .header-search__title {
     margin-block-end: $spacing-and-half;
   }
@@ -73,9 +73,7 @@
   @include font('special.large_link');
 }
 
-// Static copy (kopio.hel.fi). The emergency site's static generation pipeline
-// adds a hidden <p id="static-copy-timestamp"> to the footer of every copied
-// page. Search can't work on the static copy, so hide the header search.
+// Hide search in static-copy
 html:has(#static-copy-timestamp) {
   .nav-toggle--search,
   .nav-toggle-dropdown--search {
