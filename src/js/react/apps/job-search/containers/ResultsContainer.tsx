@@ -106,7 +106,7 @@ const ResultsContainer = () => {
                     )}
                     {unpublished.total > pastResultsSize.jobListings &&
                       ` ${Drupal.t(
-                        'The list shows the 20 most recent job listings.',
+                        'The list contains the 20 most recent listings.',
                         {},
                         { context: 'Job listing search' },
                       )}`}

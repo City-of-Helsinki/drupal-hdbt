@@ -233,7 +233,7 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
                   )}
                   {pastRemovals.total > pastResultsSize.vehicleRemovals &&
                     ` ${Drupal.t(
-                      'The list shows the five most recent vehicle removal requests.',
+                      'The list contains the five most recent removal requests.',
                       {},
                       { context: 'Vehicle removal search' },
                     )}`}
