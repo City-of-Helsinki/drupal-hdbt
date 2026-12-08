@@ -94,7 +94,7 @@ $search-input-border-size: 2px;
   }
 
   .hds-search-input__input-wrapper {
-    width: 345px; // As in designs. 
+    max-width: 345px; // As in designs. 
   }
 
   .hds-search-input .hds-search-input__input {
