@@ -68,9 +68,6 @@ export const urlUpdateAtom = atom(null, (_get, set, values: URLParams) => {
   window.history.pushState({}, '', newUrl);
 });
 
-// Sync state from the URL after browser back / forward navigation.
-// Must not push to history, or the forward history would be lost.
-// FormContainer re-syncs the form controls from urlAtom.
 export const syncFromUrlAtom = atom(null, (_get, set, searchParams: URLSearchParams) => {
   set(urlAtom, getParams(searchParams));
 });
