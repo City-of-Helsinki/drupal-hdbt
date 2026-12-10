@@ -8,51 +8,127 @@
 }
 
 .image-viewer__dialog {
+  --image-viewer-bar-height: #{$wcag-touch-target-size-aaa + 2 * $spacing-half};
   background: $color-black;
   border: 0;
   color: $color-white;
-  flex-direction: column;
   height: 100%;
   max-height: none;
   max-width: none;
+  overflow: hidden;
   padding: 0;
   width: 100%;
-
-  &[open] {
-    display: flex;
-  }
-
-  button {
-    color: $color-black;
-  }
 }
 
 .image-viewer__stage {
-  flex: 1;
+  inset: 0;
   overflow: hidden;
-  position: relative;
+  position: absolute;
 }
 
+// Fit the image between the bars at 1×.
 .image-viewer__image {
   height: auto;
-  inset: 0;
+  inset: var(--image-viewer-bar-height) 0;
   margin: auto;
-  max-height: 100%;
+  max-height: calc(100% - 2 * var(--image-viewer-bar-height));
   max-width: 100%;
   position: absolute;
   width: auto;
 }
 
-.image-viewer__toolbar {
+.image-viewer__status {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.image-viewer__bar {
   align-items: center;
+  background: rgba($color-black, 0.7);
+  box-sizing: border-box;
+  left: 0;
+  min-height: var(--image-viewer-bar-height);
+  padding: $spacing-half;
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+
+.image-viewer__bar--top {
   display: grid;
+  gap: $spacing-half;
   grid-template-columns: 1fr auto auto auto 1fr;
+  top: 0;
+}
+
+.image-viewer__bar--bottom {
+  bottom: 0;
+  display: flex;
+}
+
+.image-viewer__level {
+  @include font('body');
+  min-width: 3ch;
+  text-align: center;
+}
+
+.image-viewer__caption {
+  @include font('body');
+  margin: 0;
+  padding: 0 $spacing-half;
+}
+
+.image-viewer__button {
+  align-items: center;
+  background: transparent;
+  border: 0 none;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  gap: $spacing-half;
+  justify-content: center;
+  min-height: $wcag-touch-target-size-aaa;
+  min-width: $wcag-touch-target-size-aaa;
+  padding: 0;
+
+  &:focus-visible {
+    outline: 3px solid $color-white;
+    outline-offset: -3px;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.5;
+  }
 }
 
 .image-viewer__button--zoom-out {
   grid-column: 2;
+
+  &::after {
+    @include pseudo-icon('zoom-out', $spacing-and-half, $color-white);
+  }
+}
+
+.image-viewer__button--zoom-in::after {
+  @include pseudo-icon('zoom-in', $spacing-and-half, $color-white);
 }
 
 .image-viewer__button--close {
   justify-self: end;
+  padding: 0 $spacing-half;
+
+  &::after {
+    @include pseudo-icon('cross', $spacing-and-half, $color-white);
+  }
+}
+
+.image-viewer__button-label {
+  @include font('body');
+
+  @include breakpoint(max-width ($breakpoint-m - 1px)) {
+    @include visually-hidden;
+  }
 }
