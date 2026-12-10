@@ -8,6 +8,10 @@
 {% set label_id = 'search-form-' ~ search_id ~ '-label' %}
 
 <form class="helfi-search__form" action="{{ helfi_search_form_url }}" role="search"{% if aria_label %} aria-label="{{ aria_label }}"{% elseif label %} aria-labelledby="{{ label_id }}"{% endif %}>
+  {# GET forms drop the query string from the action, so pass extra params as hidden inputs. #}
+  {% for param_name, param_value in helfi_search_form_params|default({}) %}
+    <input type="hidden" name="{{ param_name }}" value="{{ param_value }}">
+  {% endfor %}
   <div class="hds-search-input">
     {% if label %}
       <label class="hds-search-input__label" id="{{ label_id }}" for="search-form-{{search_id}}">{{ label }}</label>

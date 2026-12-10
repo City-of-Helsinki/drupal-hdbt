@@ -1,0 +1,8 @@
+.component--banner--contact-search .banner {
+  background-color: $color-fog-light;
+
+  .helfi-search__form {
+    margin-block-start: $spacing;
+    max-width: 588px; // As in designs.
+  }
+}

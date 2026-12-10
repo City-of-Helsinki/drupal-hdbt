@@ -187,13 +187,22 @@ function hdbt_get_settings(string $setting, string $group = 'site_settings'): st
 
 /**
  * Resolves the AI assisted search form URL for the given language.
+ *
+ * @param string $langcode
+ *   The language code.
+ * @param array $query
+ *   Optional query parameters to append to the URL, for example
+ *   ['bundles' => 'contacts'].
+ *
+ * @return string
+ *   The search form URL.
  */
-function _hdbt_resolve_ai_search_form_url(string $langcode): string {
+function _hdbt_resolve_ai_search_form_url(string $langcode, array $query = []): string {
   $resolver = \Drupal::service(EnvironmentResolverInterface::class);
   try {
     $activeEnvironment = $resolver->getActiveEnvironment()->getEnvironmentName();
     $etusivu = $resolver->getEnvironment(Project::ETUSIVU, $activeEnvironment);
-    return $etusivu->getUrl($langcode) . '/' . match ($langcode) {
+    $url = $etusivu->getUrl($langcode) . '/' . match ($langcode) {
       'fi' => 'haku',
       'sv' => 'sok',
       default => 'search',
@@ -201,8 +210,14 @@ function _hdbt_resolve_ai_search_form_url(string $langcode): string {
   }
   catch (\Exception) {
     // Falls back to production url on failure.
-    return GlobalUrl::SearchForm->url($langcode);
+    $url = GlobalUrl::SearchForm->url($langcode);
   }
+
+  if ($query) {
+    $url .= (str_contains($url, '?') ? '&' : '?') . http_build_query($query);
+  }
+
+  return $url;
 }
 
 /**
@@ -919,6 +934,26 @@ function hdbt_preprocess_paragraph__liftup_with_image(&$variables) {
 
     // Set image caption variable to render array for the template.
     $variables['image_caption'] = $caption;
+  }
+}
+
+/**
+ * Implements hook_preprocess_paragraph__HOOK().
+ */
+function hdbt_preprocess_paragraph__contact_search(&$variables) {
+  $paragraph = $variables['paragraph'];
+  $paragraph_type = $paragraph->getType();
+
+  // Check if the paragraph is a type of contact search.
+  if ($paragraph_type == 'contact_search') {
+    $langcode = $variables['language']->getId();
+    $variables['help_text_link_url'] = Url::fromUri(GlobalUrl::AiRegister->url($langcode));
+    $search_params = ['bundles' => 'contacts'];
+    // The URL with params is used by the no-JS link. The form submits via GET,
+    // which drops the action's query string, so params are also passed as
+    // hidden inputs.
+    $variables['helfi_search_form_url'] = _hdbt_resolve_ai_search_form_url($langcode, $search_params);
+    $variables['helfi_search_form_params'] = $search_params;
   }
 }
 

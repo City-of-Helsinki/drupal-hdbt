@@ -1,0 +1,41 @@
+{% block paragraph %}
+  {% embed "@hdbt/misc/component.twig" with
+    {
+      component_classes: [
+        'component--banner',
+        'component--banner-align-left',
+        'component--banner--contact-search',
+        'component--banner-has-icon',
+      ],
+      component_content_class: 'banner',
+    }
+  %}
+    {% block component_content %}
+      {% embed "@hdbt/misc/banner.twig" with {
+          icon_name: 'search',
+          title: 'Search for contact information'|t({}, {'context': 'Contact search block'}),
+          description: 'You can search for the contact information of persons or entities by name. Search results will open on the site&lsquo;s search page.'|t({}, {'context': 'Contact search block'})
+        } %}
+        {% block banner_content %}
+          {% include "@hdbt/component/helfi-search-form.twig" with {
+            label: 'Name of the person or entity'|t({}, {'context': 'Contact search block'}),
+            help_text: 'The search uses artificial intelligence.'|t({}, {'context': 'Site search'}),
+            help_text_link_url: help_text_link_url,
+            help_text_link_text: 'Read about the use of AI in search.'|t({}, {'context': 'Site search'}),
+            search_id: 'contact-search',
+          } %}
+
+          <noscript class="header-search__javascript-disabled">
+            {% set search_link_text %}
+              {{ "Contact search"|t({}, {'context': 'Contact search block, no javascript link'}) }}
+            {% endset %}
+            <p>
+              {{ link(search_link_text, helfi_search_form_url) }}
+              {{ "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."|t({}, {'context': 'Header search, no javascript'}) }}
+            </p>
+          </noscript>
+        {% endblock banner_content %}
+      {% endembed %}      
+    {% endblock component_content %}
+  {% endembed %}
+{% endblock paragraph %}
