@@ -74,6 +74,25 @@
 .image-viewer__bar--bottom {
   bottom: 0;
   display: flex;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Show the caption above the bottom bar.
+.image-viewer__info {
+  @include font('body');
+  background: rgba($color-black, 0.7);
+  bottom: var(--image-viewer-bar-height);
+  box-sizing: border-box;
+  left: 0;
+  max-height: calc(100% - 2 * var(--image-viewer-bar-height));
+  overflow-y: auto;
+  padding: $spacing-half $spacing;
+  position: absolute;
+  right: 0;
+  z-index: 1;
 }
 
 .image-viewer__level {
@@ -83,9 +102,8 @@
 }
 
 .image-viewer__caption {
-  @include font('body');
   margin: 0;
-  padding: 0 $spacing-half;
+  overflow-wrap: anywhere;
 }
 
 .image-viewer__button {
@@ -122,6 +140,10 @@
 
 .image-viewer__button--zoom-in::after {
   @include pseudo-icon('zoom-in', $spacing-and-half, $color-white);
+}
+
+.image-viewer__button--info::after {
+  @include pseudo-icon('info-circle-fill', $spacing-and-half, $color-white);
 }
 
 .image-viewer__button--close {
