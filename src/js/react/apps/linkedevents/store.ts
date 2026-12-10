@@ -138,6 +138,32 @@ export const initialQueryAtom = atom((get) => get(configAtom)?.initialQuery ?? n
 // single owner when a page holds several embeds.
 export const ownsPageUrlAtom = atom((get) => get(configAtom)?.ownsPageUrl ?? false);
 
+// The query string this embed last wrote to or read from history. Popstate events that leave
+// the query string alone, such as following a hash link, must not reset the form.
+const historySearchAtom = atomWithDefault<string>((get) => get(initialQueryAtom).toString());
+
+const pushHistory = (set: Setter, url: URL) => {
+  window.history.pushState({}, '', url.toString());
+  set(historySearchAtom, url.searchParams.toString());
+};
+
+// Called on popstate. Returns true when this embed should sync its state from the given
+// query string: it owns the page url and the query string changed since the last sync.
+export const claimHistorySearchAtom = atom(null, (get, set, params: URLSearchParams): boolean => {
+  if (!get(ownsPageUrlAtom)) {
+    return false;
+  }
+
+  const search = params.toString();
+
+  if (search === get(historySearchAtom)) {
+    return false;
+  }
+
+  set(historySearchAtom, search);
+  return true;
+});
+
 declare const LINKED_EVENTS_DEV_URL: string | undefined;
 
 // Create derivates for set/get parts of data
@@ -319,86 +345,105 @@ export const submittedParamsAtom = atomWithDefault<URLSearchParams>(
   (get) => new URLSearchParams(get(initialParamsAtom)),
 );
 
-export const updateUrlAtom = atom(null, async (get, set, visibleParams: string[] | null = null) => {
-  const address = get(addressAtom);
-  const stagedParams = new URLSearchParams(get(paramsAtom));
-  const currentErrors = get(formErrorsAtom);
-  const addressInitializationRun = get(addressInitializationRunAtom);
+// Runs the staged search. With writeHistory false (history navigation) nothing is pushed to
+// history, so the forward history is kept.
+export const updateUrlAtom = atom(
+  null,
+  async (get, set, visibleParams: string[] | null = null, writeHistory: boolean = true) => {
+    const address = get(addressAtom);
+    const stagedParams = new URLSearchParams(get(paramsAtom));
+    const currentErrors = get(formErrorsAtom);
+    const addressInitializationRun = get(addressInitializationRunAtom);
 
-  const ownsPageUrl = get(ownsPageUrlAtom);
+    const ownsPageUrl = get(ownsPageUrlAtom);
 
-  const removeHomeAddressParam = () => {
-    const currentUrl = new URL(window.location.href);
-    currentUrl.searchParams.delete(HOME_ADDRESS_PARAM);
-    window.history.pushState({}, '', currentUrl.toString());
-  };
+    const removeHomeAddressParam = () => {
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.delete(HOME_ADDRESS_PARAM);
+      pushHistory(set, currentUrl);
+    };
 
-  // If user does an empty search, clear out url params
-  if (addressInitializationRun) {
-    const urlAddress = get(initialQueryAtom).get(HOME_ADDRESS_PARAM);
-    if (urlAddress && address?.trim() === '') {
-      removeHomeAddressParam();
-      set(addressInitializationRunAtom, false);
-    }
-  }
-
-  const coordinates = await getAddressCoordinates(address);
-  if (coordinates?.length) {
-    stagedParams.set(ApiKeys.COORDINATES, coordinates.slice(0, 2).join(','));
-    stagedParams.set(ApiKeys.RADIUS, '2000');
-
-    const [, , addressName] = coordinates;
-    set(addressAtom, addressName);
-
-    // If user searched a different address than the one from URL params, clean up the URL
-    if (addressInitializationRun) {
+    // If user does an empty search, clear out url params
+    if (addressInitializationRun && writeHistory) {
       const urlAddress = get(initialQueryAtom).get(HOME_ADDRESS_PARAM);
-      if (urlAddress !== addressName) {
+      if (urlAddress && address?.trim() === '') {
         removeHomeAddressParam();
         set(addressInitializationRunAtom, false);
       }
     }
 
-    // Clear address error if it was previously set
-    if (currentErrors.invalidAddress) {
-      set(formErrorsAtom, { ...currentErrors, invalidAddress: false });
+    const coordinates = await getAddressCoordinates(address);
+    if (coordinates?.length) {
+      stagedParams.set(ApiKeys.COORDINATES, coordinates.slice(0, 2).join(','));
+      stagedParams.set(ApiKeys.RADIUS, '2000');
+
+      const [, , addressName] = coordinates;
+      set(addressAtom, addressName);
+
+      // If user searched a different address than the one from URL params, clean up the URL
+      if (addressInitializationRun && writeHistory) {
+        const urlAddress = get(initialQueryAtom).get(HOME_ADDRESS_PARAM);
+        if (urlAddress !== addressName) {
+          removeHomeAddressParam();
+          set(addressInitializationRunAtom, false);
+        }
+      }
+
+      if (currentErrors.invalidAddress) {
+        set(formErrorsAtom, { ...currentErrors, invalidAddress: false });
+      }
+
+      const breadcrumbLink = ownsPageUrl ? document.getElementById('hny-address-breadcrumb') : null;
+      if (breadcrumbLink instanceof HTMLAnchorElement) {
+        const url = new URL(breadcrumbLink.href);
+        url.searchParams.set(HOME_ADDRESS_PARAM, addressName);
+        breadcrumbLink.href = url.toString();
+        breadcrumbLink.textContent = Drupal.t(
+          'Results for @address',
+          { '@address': addressName },
+          { context: 'Helsinki near you' },
+        );
+      }
+    } else if (address && address.trim() !== '') {
+      set(formErrorsAtom, { ...currentErrors, invalidAddress: true });
+      const clearedParams = new URLSearchParams(get(initialParamsAtom));
+      set(submittedParamsAtom, clearedParams);
+      return;
     }
 
-    // Update the Helsinki Near You breadcrumb if present.
-    const breadcrumbLink = ownsPageUrl ? document.getElementById('hny-address-breadcrumb') : null;
-    if (breadcrumbLink instanceof HTMLAnchorElement) {
-      const url = new URL(breadcrumbLink.href);
-      url.searchParams.set(HOME_ADDRESS_PARAM, addressName);
-      breadcrumbLink.href = url.toString();
-      breadcrumbLink.textContent = Drupal.t(
-        'Results for @address',
-        { '@address': addressName },
-        { context: 'Helsinki near you' },
-      );
+    set(pageAtom, 1);
+    set(submittedParamsAtom, stagedParams);
+
+    if (visibleParams && ownsPageUrl && writeHistory) {
+      const persistedParams = new URLSearchParams();
+      visibleParams.forEach((param) => {
+        const value = stagedParams.get(param);
+        if (value) {
+          persistedParams.set(param, value);
+        }
+      });
+
+      const url = new URL(window.location.href);
+      url.search = persistedParams.toString();
+      pushHistory(set, url);
     }
-  } else if (address && address.trim() !== '') {
-    set(formErrorsAtom, { ...currentErrors, invalidAddress: true });
-    const clearedParams = new URLSearchParams(get(initialParamsAtom));
-    set(submittedParamsAtom, clearedParams);
+  },
+);
+
+export const syncFromUrlAtom = atom(null, async (get, set, params: URLSearchParams) => {
+  if (!set(claimHistorySearchAtom, params)) {
     return;
   }
 
-  set(pageAtom, 1);
-  set(submittedParamsAtom, stagedParams);
+  const address = params.get(HOME_ADDRESS_PARAM);
 
-  if (visibleParams && ownsPageUrl) {
-    const persistedParams = new URLSearchParams();
-    visibleParams.forEach((param) => {
-      const value = stagedParams.get(param);
-      if (value) {
-        persistedParams.set(param, value);
-      }
-    });
-
-    const url = new URL(window.location.href);
-    url.search = persistedParams.toString();
-    window.history.pushState({}, '', url.toString());
+  if (!address || address === get(addressAtom)) {
+    return;
   }
+
+  set(addressAtom, address);
+  await set(updateUrlAtom, null, false);
+  set(addressInitializationRunAtom, true);
 });
 
 export const urlAtom = atom((get) => {

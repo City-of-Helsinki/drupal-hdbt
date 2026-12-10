@@ -1,8 +1,16 @@
 import type { Option } from 'hds-react';
-import { atom } from 'jotai';
+import { atom, type Setter } from 'jotai';
 import ApiKeys from '../../enum/ApiKeys';
 import { optionDefaults } from '../../enum/OptionDefaults';
-import { initialQueryAtom, languageAtom, pageAtom, paramsAtom, submittedParamsAtom } from '../../store';
+import {
+  claimHistorySearchAtom,
+  initialParamsAtom,
+  initialQueryAtom,
+  languageAtom,
+  pageAtom,
+  paramsAtom,
+  submittedParamsAtom,
+} from '../../store';
 import { InstructionLanguages } from '../enum/InstructionLanguages';
 import { sortOptions } from '../enum/SortOptions';
 import { TeachingModes } from '../enum/TeachingModes';
@@ -25,8 +33,15 @@ export const visibleParams = [
   'page',
 ];
 
-export const initializeStateAtom = atom(null, (get, set, dateOptions: Map<string, { start?: Date; end?: Date }>) => {
-  const params = new URLSearchParams(get(initialQueryAtom));
+type DateOptions = Map<string, { start?: Date; end?: Date }>;
+
+// Set on initialization, so history navigation can map dates in the url back to an option.
+const dateOptionsAtom = atom<DateOptions>(new Map());
+
+// Sets the form and the submitted search from the query string. Used on load and on history
+// navigation. Never writes to history.
+const applyQuery = (set: Setter, query: URLSearchParams, baseParams: URLSearchParams, dateOptions: DateOptions) => {
+  const params = new URLSearchParams(query);
 
   if (params.get(ApiKeys.COMBINED_TEXT)) {
     set(keywordAtom, params.get(ApiKeys.COMBINED_TEXT)?.trim() || '');
@@ -101,8 +116,7 @@ export const initializeStateAtom = atom(null, (get, set, dateOptions: Map<string
     }
   }
 
-  const initialParams = get(paramsAtom);
-  const mergedParams = new URLSearchParams(initialParams);
+  const mergedParams = new URLSearchParams(baseParams);
 
   for (const [key, value] of params.entries()) {
     mergedParams.set(key, value);
@@ -114,4 +128,26 @@ export const initializeStateAtom = atom(null, (get, set, dateOptions: Map<string
 
   set(paramsAtom, mergedParams);
   set(submittedParamsAtom, mergedParams);
+};
+
+export const initializeStateAtom = atom(null, (get, set, dateOptions: DateOptions) => {
+  set(dateOptionsAtom, dateOptions);
+  applyQuery(set, new URLSearchParams(get(initialQueryAtom)), get(paramsAtom), dateOptions);
+});
+
+// Syncs the form and results after browser back / forward navigation.
+export const syncFromUrlAtom = atom(null, (get, set, params: URLSearchParams) => {
+  if (!set(claimHistorySearchAtom, params)) {
+    return;
+  }
+
+  // Values missing from the url fall back to the defaults.
+  set(keywordAtom, '');
+  set(startDateAtom, []);
+  set(teachingModeAtom, []);
+  set(sortAtom, [sortOptions[0]]);
+  set(languageAtom, []);
+  set(pageAtom, 1);
+
+  applyQuery(set, params, get(initialParamsAtom), get(dateOptionsAtom));
 });

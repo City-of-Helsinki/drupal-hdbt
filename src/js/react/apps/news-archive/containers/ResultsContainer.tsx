@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type JSX, type SyntheticEvent, useRef } from 'react';
 import { GhostList } from '@/react/common/GhostList';
+import usePopState from '@/react/common/hooks/usePopState';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import Pagination from '@/react/common/Pagination';
 import ResultsEmpty from '@/react/common/ResultsEmpty';
@@ -12,22 +13,19 @@ import ResultCard from '../components/results/ResultCard';
 import Global from '../enum/Global';
 import useIndexQuery from '../hooks/useIndexQuery';
 import useQueryString from '../hooks/useQueryString';
-import { setPageAtom, urlAtom } from '../store';
+import { setPageAtom, syncFromUrlAtom, urlAtom } from '../store';
 import type NewsItem from '../types/NewsItem';
 import SearchMonitorContainer from './SearchMonitorContainer';
 
-type ResultsContainerProps = { hidePagination?: boolean };
-
-const ResultsContainer = ({
-  // biome-ignore lint/correctness/noUnusedFunctionParameters: @todo UHF-12501
-  hidePagination = false,
-}: ResultsContainerProps): JSX.Element => {
+const ResultsContainer = (): JSX.Element => {
   const size = drupalSettings?.helfi_news_archive?.max_results ?? Global.SIZE;
   const hideForm = drupalSettings?.helfi_news_archive?.hide_form ?? false;
   const cardsWithBorders = drupalSettings?.helfi_news_archive?.cardsWithBorders ?? false;
   const urlParams = useAtomValue(urlAtom);
   const queryString = useQueryString(urlParams);
   const setPage = useSetAtom(setPageAtom);
+  const syncFromUrl = useSetAtom(syncFromUrlAtom);
+  usePopState(syncFromUrl);
   const { data, error, isValidating } = useIndexQuery({ keepPreviousData: true, query: queryString });
   const dialogTargetRef = useRef<HTMLDivElement>(null);
   const { scrollTarget, loadingHeaderRef, resultsListRef, onPageChange, isSearching } = useSearchFocusManagement(
