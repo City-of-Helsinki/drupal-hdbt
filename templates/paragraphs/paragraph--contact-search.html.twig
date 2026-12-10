@@ -27,11 +27,11 @@
 
           <noscript class="header-search__javascript-disabled">
             {% set search_link_text %}
-              {{ "Contact search"|t({}, {'context': 'Contact search block, no javascript link'}) }}
+              {{ "Contact search"|t({}, {'context': 'Contact search block, no javascript'}) }}
             {% endset %}
             <p>
               {{ link(search_link_text, helfi_search_form_url) }}
-              {{ "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."|t({}, {'context': 'Header search, no javascript'}) }}
+              {{ "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."|t({}, {'context': 'Contact search block, no javascript'}) }}
             </p>
           </noscript>
         {% endblock banner_content %}
