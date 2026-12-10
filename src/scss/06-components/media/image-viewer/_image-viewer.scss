@@ -18,6 +18,10 @@
   overflow: hidden;
   padding: 0;
   width: 100%;
+
+  &:focus {
+    outline: none;
+  }
 }
 
 .image-viewer__stage {
