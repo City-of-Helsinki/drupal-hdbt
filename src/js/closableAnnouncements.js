@@ -34,8 +34,10 @@ import LocalStorageManager from './localStorageManager';
               const focusableAnnouncement = allAnnouncements[i - 1].querySelectorAll(
                 '.announcement__close, .announcement__link a',
               );
-              focusableAnnouncement[focusableAnnouncement.length - 1].focus();
-              focused = true;
+              if (focusableAnnouncement.length > 0) {
+                focusableAnnouncement[focusableAnnouncement.length - 1].focus();
+                focused = true;
+              }
               break;
             }
           }
@@ -77,7 +79,7 @@ import LocalStorageManager from './localStorageManager';
 
       // This can be called from address bar using `javascript:unhideAnnouncements();`
       window.unhideAnnouncements = function unhideAnnouncements() {
-        storageManager.removeValue(KEYNAME);
+        storageManager.deleteKey(KEYNAME);
         window.location.reload();
       };
 

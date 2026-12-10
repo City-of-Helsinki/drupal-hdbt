@@ -6,10 +6,11 @@
   "license": "MIT",
   "repository": "github:City-of-Helsinki/drupal-hdbt",
   "@comment scripts": [
-    "Every script below runs inside a disposable Node container via the sandbox command."
+    "Every script below runs inside a disposable Node container via the sandbox command.",
+    "preinstall removes the theme-builder copy so npm i copies the current files, and checks that package-lock.json matches the theme-builder dependencies. After changing them, run npm install ./theme-builder and commit package-lock.json."
   ],
   "scripts": {
-    "preinstall": "rm -rf node_modules/@hdbt/theme-builder && npm install ./theme-builder --loglevel=silent",
+    "preinstall": "rm -rf node_modules/@hdbt/theme-builder && node theme-builder/tools/check-lock.mjs ./theme-builder",
     "dev": "sandbox node theme-builder.mjs --watch --dev",
     "build": "sandbox sh -c 'npm run format:js --loglevel=silent && npm run lint -s && npm run validate-ts && node theme-builder.mjs'",
     "lint:scss": "sandbox npx stylelint \"src/scss/**/*.scss\" --config node_modules/@hdbt/theme-builder/.stylelintrc.yaml --formatter string --fix",
@@ -35,8 +36,7 @@
       "postcss": "^8.5.23, dependency of hds-react; fixes path traversal via sourceMappingURL (GHSA-r28c-9q8g-f849)",
       "postcss-selector-parser": "^7.1.6, dependency of postcss-nesting via hds-react; PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion (GHSA-rj75-hqrm-r3gf)",
       "qs": "^6.16.0, dependency of express and body-parser via backstopjs; no fixed express 4.x or body-parser 1.x release exists (GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g)",
-      "@react-spring/* and react-popper": "$react, dependencies of hds-react; stale react ^18 peer ranges, verified React 19 safe. Remove once hds-react ships @react-spring/web >=10",
-      "svg-sprite > glob": "^13.0.0, dependency of theme-builder; drops deprecated glob@7 and inflight"
+      "@react-spring/* and react-popper": "$react, dependencies of hds-react; stale react ^18 peer ranges, verified React 19 safe. Remove once hds-react ships @react-spring/web >=10"
     }
   ],
   "overrides": {
@@ -63,9 +63,6 @@
     "react-popper": {
       "react": "$react",
       "react-dom": "$react-dom"
-    },
-    "svg-sprite": {
-      "glob": "^13.0.0"
     }
   },
   "dependencies": {
@@ -80,7 +77,6 @@
     "chokidar": "^4.0.3",
     "classnames": "^2.3.1",
     "focus-trap": "^7.5.4",
-    "glob": "^13.0.0",
     "hds-core": "6.0.5",
     "hds-design-tokens": "6.0.5",
     "hds-react": "6.0.5",

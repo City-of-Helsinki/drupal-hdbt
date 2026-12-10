@@ -1,4 +1,5 @@
 import type { estypes } from '@elastic/elasticsearch';
+import { Notification } from 'hds-react';
 import { useAtom, useAtomValue } from 'jotai';
 import {
   type ReactElement,
@@ -9,6 +10,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { pastResultsSize } from '@/react/common/constants/pastResultsSize';
 import { GhostList } from '@/react/common/GhostList';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import LoadingOverlay from '@/react/common/LoadingOverlay';
@@ -21,6 +23,8 @@ import TabList from '@/react/common/TabList';
 import type TagType from '@/types/TagType';
 import Global from '../enum/Global';
 import { getResultText } from '../helpers/ResultText';
+import { hasSelections } from '../helpers/SearchFilters';
+import usePastVehicleRemovals from '../hooks/usePastVehicleRemovals';
 import useVehicleRemovalQuery from '../hooks/useVehicleRemovalQuery';
 import { hasInitialSearchParams, submittedStateAtom, triggerFocusAtom } from '../store';
 import type VehicleRemoval from '../types/VehicleRemoval';
@@ -72,7 +76,7 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
 
   const query = useVehicleRemovalQuery();
   const elasticQuery = useVehicleRemovalQuery({ from: 0 });
-  const { streets, postalCodes, parkingZones } = useAtomValue(submittedStateAtom);
+  const { streets, postalCodes, parkingZones } = submittedState;
 
   const { scrollTarget, loadingHeaderRef, resultsListRef, onPageChange, isSearching } = useSearchFocusManagement(
     isValidating,
@@ -82,6 +86,12 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
     submittedState,
     true,
     triggerFocus,
+  );
+
+  // Removals that have ended, fetched only when the search has no results. Without
+  // any filters, they would be the removals of the whole city, so they are not shown.
+  const pastRemovals = usePastVehicleRemovals(
+    !isSearching && !error && data?.hits?.hits?.length === 0 && hasSelections(submittedState),
   );
 
   // Focus on pageload if search specific query parameters are set.
@@ -200,7 +210,53 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
             {},
             { context: 'Vehicle removal search' },
           )}
-        />
+        >
+          {pastRemovals.total > 0 && (
+            <Notification
+              className='announcement vehicle-removal-search__past-removals'
+              label={Drupal.t(
+                'There have been vehicle removal requests in the area that match your search',
+                {},
+                { context: 'Vehicle removal search' },
+              )}
+              type='info'
+              headingLevel={4}
+            >
+              <div className='announcement__content-body'>
+                <p>
+                  {Drupal.formatPlural(
+                    pastRemovals.total,
+                    'During the past year, 1 vehicle removal request matching your search criteria has been in effect.',
+                    'During the past year, @count vehicle removal requests matching your search criteria have been in effect.',
+                    {},
+                    { context: 'Vehicle removal search' },
+                  )}
+                  {pastRemovals.total > pastResultsSize.vehicleRemovals &&
+                    ` ${Drupal.t(
+                      'The list contains the five most recent removal requests.',
+                      {},
+                      { context: 'Vehicle removal search' },
+                    )}`}
+                </p>
+                <ul>
+                  {pastRemovals.items.map(({ id, address }) => (
+                    // The addresses are not translated.
+                    <li key={id} lang='fi'>
+                      {address}
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  {Drupal.t(
+                    'Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests.',
+                    {},
+                    { context: 'Vehicle removal search' },
+                  )}
+                </p>
+              </div>
+            </Notification>
+          )}
+        </ResultsEmpty>
       </Header>
     );
   }
@@ -254,7 +310,7 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
         aria-labelledby={`vehicle-removal-results-tab-${useMap ? 'map' : 'list'}`}
       >
         {useMap ? (
-          <ResultsMap total={total} />
+          <ResultsMap />
         ) : (
           <div ref={resultsListRef}>
             {results.map((hit) => (hit._source ? <ResultCard key={hit._id} item={hit._source} /> : null))}

@@ -245,6 +245,10 @@ msgctxt "Pagination aria-label"
 msgid "Pagination"
 msgstr "Sivutus"
 
+msgctxt "Pagination aria-label"
+msgid "Pagination: @context"
+msgstr "Sivutus: @context"
+
 msgctxt "Pagination previous page link title"
 msgid "Go to previous page number"
 msgstr "Palaa edelliselle sivulle numero"
@@ -364,6 +368,10 @@ msgstr "Poista @item hakutuloksista"
 msgctxt "Header top navigation screen reader name"
 msgid "Quick links"
 msgstr "Pikalinkit"
+
+msgctxt "Footer navigation screen reader name"
+msgid "@menu_name, footer"
+msgstr "@menu_name, alatunniste"
 
 msgctxt "TPR unit result card"
 msgid "Distance from the address you have given"
@@ -1324,12 +1332,12 @@ msgid "The last day of the time period is the same as the first day"
 msgstr "Aikavälin viimeinen päivä on sama kuin ensimmäinen"
 
 msgctxt "React search: date range select"
-msgid "First day of the time period"
-msgstr "Alkaen"
+msgid "Start date"
+msgstr "Alkamispäivä"
 
 msgctxt "React search: date range select"
-msgid "Last day of the time period"
-msgstr "Asti"
+msgid "End date"
+msgstr "Loppumispäivä"
 
 msgctxt "React search: date range select"
 msgid "Selected time period: @period"
@@ -1337,7 +1345,7 @@ msgstr "Valittu aikaväli: @period"
 
 msgctxt "React search: date range select"
 msgid "Choose date"
-msgstr "Valitse päivämäärä"
+msgstr "Valitse ajankohta"
 
 msgctxt "Events search"
 msgid "Venue"
@@ -1838,6 +1846,24 @@ msgid "Subscribe to the Vehicle Removal Alert Service, and you'll be notified wh
 msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista, jotka vastaavat hakuasi."
 
 msgctxt "Vehicle removal search"
+msgid "There have been vehicle removal requests in the area that match your search"
+msgstr "Alueella on ollut hakuasi vastaavia siirtokehotuksia"
+
+msgctxt "Vehicle removal search"
+msgid "During the past year, 1 vehicle removal request matching your search criteria has been in effect."
+msgid_plural "During the past year, @count vehicle removal requests matching your search criteria have been in effect."
+msgstr[0] "Viimeisen vuoden aikana on ollut voimassa 1 siirtokehotus, joka vastasi hakuehtojasi."
+msgstr[1] "Viimeisen vuoden aikana on ollut voimassa @count siirtokehotusta, jotka vastasivat hakuehtojasi."
+
+msgctxt "Vehicle removal search"
+msgid "The list contains the five most recent removal requests."
+msgstr "Listassa on viisi viimeisintä siirtokehotusta."
+
+msgctxt "Vehicle removal search"
+msgid "Subscribe to Vehicle Removal Alert to receive notifications about new vehicle removal requests."
+msgstr "Tilaa Siirtovahti, niin saat tiedon uusista siirtokehotuksista."
+
+msgctxt "Vehicle removal search"
 msgid "1 result"
 msgid_plural "@count results"
 msgstr[0] "1 tulos"
@@ -1896,12 +1922,12 @@ msgid "Vehicle removal requests on the map"
 msgstr "Siirtokehotukset kartalla"
 
 msgctxt "Vehicle removal search"
-msgid "The map shows @shown of @total vehicle removal requests"
-msgstr "Kartalla näytetään @shown siirtokehotusta (yhteensä @total)"
+msgid "The map shows all vehicle removal requests"
+msgstr "Kartalla näytetään kaikki siirtokehotukset"
 
 msgctxt "Vehicle removal search"
-msgid "Narrow down your search to see all of them on the map."
-msgstr "Rajaa hakua, niin näet kaikki kartalla."
+msgid "Your search has too many results to show only them on the map. Narrow down your search to see only your results on the map."
+msgstr "Hakusi tuloksia on liian monta, jotta vain ne voitaisiin näyttää kartalla. Rajaa hakua, niin näet kartalla vain hakusi tulokset."
 
 msgctxt "Cross-institutional studies: search input label"
 msgid "Search word"
@@ -1918,6 +1944,18 @@ msgstr "Aloitusajankohta"
 msgctxt "Cross-institutional studies: start time filter placeholder"
 msgid "All start times"
 msgstr "Kaikki aloitusajankohdat"
+
+msgctxt "Cross-institutional studies: language of instruction filter option"
+msgid "Finnish"
+msgstr "Suomi"
+
+msgctxt "Cross-institutional studies: language of instruction filter option"
+msgid "English"
+msgstr "Englanti"
+
+msgctxt "Cross-institutional studies: language of instruction filter option"
+msgid "Swedish"
+msgstr "Ruotsi"
 
 msgctxt "Cross-institutional studies: Teaching mode filter label"
 msgid "Mode of teaching"
@@ -2129,19 +2167,27 @@ msgctxt "Site search"
 msgid "Helsinki near you"
 msgstr "Helsinki lähelläsi"
 
+msgctxt "Helsinki near you events search"
+msgid "Search for an event"
+msgstr "Etsi tapahtumia"
+
 msgctxt "Advisory services search form aria label"
 msgid "Advisory services search"
 msgstr "Neuvontapalveluhaku"
 
 msgctxt "Job listing search"
-msgid "We have had open job listings that match your search criteria."
-msgstr "Meillä on ollut avoinna hakuasi vastaavia ilmoituksia."
+msgid "We have had open job listings that match your search criteria"
+msgstr "Meillä on ollut avoinna hakuasi vastaavia ilmoituksia"
 
 msgctxt "Job listing search"
 msgid "In the last six months, there has been one job listing that matches your search criteria."
 msgid_plural "In the last six months, there have been @count job listings that match your search criteria."
 msgstr[0] "Viimeisen puolen vuoden aikana on ollut avoinna yksi ilmoitus, joka vastasi hakuehtojasi."
 msgstr[1] "Viimeisen puolen vuoden aikana on ollut avoinna @count ilmoitusta, jotka vastasivat hakuehtojasi."
+
+msgctxt "Job listing search"
+msgid "The list contains the 20 most recent listings."
+msgstr "Listassa on 20 viimeisintä ilmoitusta."
 
 msgctxt "Job listing search"
 msgid "Subscribe to the search alert to receive notifications about new job listings."
@@ -2162,3 +2208,43 @@ msgstr "Siirry sivun loppuun"
 msgctxt "Chat toast"
 msgid "Close the notification"
 msgstr "Sulje ilmoitus"
+
+msgctxt "Header search landmark name"
+msgid "Search this site, header"
+msgstr "Hae sivustolta, ylätunniste"
+
+msgctxt "Search landmark name"
+msgid "Open jobs"
+msgstr "Avoimet työpaikat"
+
+msgctxt "Search landmark name"
+msgid "News archive"
+msgstr "Uutisarkisto"
+
+msgctxt "Search landmark name"
+msgid "Plans and building projects"
+msgstr "Suunnitelmat ja rakennushankkeet"
+
+msgctxt "Search landmark name"
+msgid "Maternity and child health clinics"
+msgstr "Neuvolat"
+
+msgctxt "Search landmark name"
+msgid "Health stations"
+msgstr "Terveysasemat"
+
+msgctxt "Search landmark name"
+msgid "Cross-institutional studies"
+msgstr "Ristiinopiskelu"
+
+msgctxt "Pagination aria-label context"
+msgid "Events"
+msgstr "Tapahtumat"
+
+msgctxt "Pagination aria-label context"
+msgid "Hobbies"
+msgstr "Harrastukset"
+
+msgctxt "Pagination aria-label context"
+msgid "Events and hobbies"
+msgstr "Tapahtumat ja harrastukset"

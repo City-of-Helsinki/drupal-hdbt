@@ -93,6 +93,13 @@
 
   {% block main_content %}
     {{ content|without('field_lower_content') }}
+
+    {% set hide_updated_date = node.hasField('field_hide_updated_date') and node.field_hide_updated_date.value %}
+    {% if view_mode == 'full' and node.bundle in ['landing_page', 'page', 'district'] and node.hasField('changed_at') and not hide_updated_date %}
+      {% include '@hdbt/misc/content-updated-date.twig' with {
+        changed_at: node.changed_at.value,
+      } only %}
+    {% endif %}
   {% endblock main_content %}
 
 </article>
