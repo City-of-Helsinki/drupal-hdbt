@@ -26,6 +26,14 @@
   position: absolute;
 }
 
+.image-viewer__stage--zoomed {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
 // Fit the image between the bars at 1×.
 .image-viewer__image {
   height: auto;
