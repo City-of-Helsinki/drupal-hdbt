@@ -945,8 +945,7 @@ function hdbt_preprocess_paragraph__liftup_with_image(&$variables) {
 /**
  * Implements hook_preprocess_paragraph__HOOK().
  *
- * @param array<string, mixed> $variables
- *   The variables array.
+ * @phpstan-param array<string, mixed> $variables
  */
 function hdbt_preprocess_paragraph__contact_search(array &$variables): void {
   $paragraph = $variables['paragraph'];
