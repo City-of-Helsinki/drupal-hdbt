@@ -1,10 +1,9 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
-import { capitalize } from '../helpers/helpers';
 import type Aggregations from '../types/Aggregations';
 import type { AggregationItem } from '../types/Aggregations';
 import type OptionType from '../types/OptionType';
+import { capitalize } from './helpers';
 
-export default function useAggregations(aggregations: Aggregations, indexKey: string, filterKey: string) {
+export default function getAggregationOptions(aggregations: Aggregations, indexKey: string, filterKey: string) {
   let options: OptionType[] = [];
 
   if (aggregations?.[indexKey]?.buckets) {

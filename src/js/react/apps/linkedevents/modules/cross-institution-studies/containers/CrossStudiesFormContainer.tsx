@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import { type FormEvent, useEffect, useMemo } from 'react';
+import { type FormEvent, useEffect, useEffectEvent, useMemo } from 'react';
 import { endOfDay, startOfDay } from '@/react/common/helpers/dateUtils';
 import SubmitButton from '../../../components/SubmitButton';
 import { formErrorsAtom, updateUrlAtom } from '../../../store';
@@ -75,11 +75,15 @@ export const CrossStudiesFormContainer = ({
   const initializeAtom = useSetAtom(initializeStateAtom);
   const dateOptions = useMemo(() => generateDateOptions(dateOverride), [dateOverride]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally run once on mount
-  useEffect(() => {
+  // Runs once on mount, reading the latest props without re-triggering on change.
+  const initializeOnMount = useEffectEvent(() => {
     if (initialized) return;
     initializeAtom(dateOptions);
     initialize();
+  });
+
+  useEffect(() => {
+    initializeOnMount();
   }, []);
 
   const handleSubmit = (e: FormEvent) => {

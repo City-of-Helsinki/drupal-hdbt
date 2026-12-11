@@ -68,32 +68,26 @@ const ResultCard = ({
     languages = formatLanguages(languages, translatedEnglish);
   }
 
-  let languageEducation = ontologyword_ids?.reduce(
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    (acc: any, currentItem: any) => {
-      (['a1', 'a2', 'b1', 'b2'] as const).forEach((option) => {
-        if (ontologyDetailsIdsToLang[option][currentItem]) {
-          acc.push(ontologyDetailsIdsToLang[option][currentItem]);
-        }
-      });
-      return acc;
-    },
-    [],
-  );
+  let languageEducation = ontologyword_ids?.reduce<string[]>((acc, currentItem) => {
+    (['a1', 'a2', 'b1', 'b2'] as const).forEach((option) => {
+      const label = ontologyDetailsIdsToLang[option][Number(currentItem)];
+      if (label) {
+        acc.push(label);
+      }
+    });
+    return acc;
+  }, []);
 
   // Remove duplicates.
   languageEducation = [...new Set(languageEducation)];
 
-  let bilingualEducation = ontologyword_ids?.reduce(
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    (acc: any, currentItem: any) => {
-      if (ontologyDetailsIdsToLang.bilingualEducation[currentItem]) {
-        acc.push(ontologyDetailsIdsToLang.bilingualEducation[currentItem]);
-      }
-      return acc;
-    },
-    [],
-  );
+  let bilingualEducation = ontologyword_ids?.reduce<string[]>((acc, currentItem) => {
+    const label = ontologyDetailsIdsToLang.bilingualEducation[Number(currentItem)];
+    if (label) {
+      acc.push(label);
+    }
+    return acc;
+  }, []);
 
   // Remove duplicates.
   bilingualEducation = [...new Set(bilingualEducation)];

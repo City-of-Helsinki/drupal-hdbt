@@ -1,5 +1,5 @@
 import useSWR from 'swr';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import AppSettings from '../enum/AppSettings';
 import { AGGREGATIONS } from '../helpers/FeatureQuery';
 
@@ -10,8 +10,7 @@ const UseConfigurationsQuery = () => {
   const body = JSON.stringify(AGGREGATIONS);
 
   const fetcher = async () => {
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    const result = await useTimeoutFetch(`${proxyUrl}/${index}/_search`, {
+    const result = await timeoutFetch(`${proxyUrl}/${index}/_search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,

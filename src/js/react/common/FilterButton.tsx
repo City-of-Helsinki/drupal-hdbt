@@ -1,9 +1,9 @@
 import { Tag, TagSize } from 'hds-react';
-import type { CSSProperties, MouseEventHandler, Ref } from 'react';
+import type { CSSProperties, Ref } from 'react';
 
 type FilterButtonProps = {
   value: string;
-  clearSelection: MouseEventHandler<HTMLButtonElement>;
+  clearSelection: () => void;
   ref?: Ref<HTMLDivElement | HTMLAnchorElement>;
 };
 
@@ -12,8 +12,6 @@ const FilterButton = ({ value, clearSelection, ref }: FilterButtonProps) => (
     <Tag
       ref={ref}
       className='hdbt-search__remove-selection-button'
-      /* @todo UHF-11117 Check if this works after react is updated */
-      /* @ts-expect-error */
       onDelete={clearSelection}
       size={TagSize.Large}
       aria-label={Drupal.t(

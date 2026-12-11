@@ -24,8 +24,7 @@ function TopicsFilter() {
   const onChange = (value: OptionType[], _clickedOption?: OptionType) => {
     setTopicsFilter(value);
     updateParams({
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      [ApiKeys.KEYWORDS]: value.map((topic: any) => topic.value).join(','),
+      [ApiKeys.KEYWORDS]: value.map((topic) => topic.value).join(','),
     });
   };
 
@@ -68,7 +67,6 @@ function TopicsFilter() {
 
   return (
     <div className='hdbt-search__filter event-form__filter--topics'>
-      {/* @ts-ignore */}
       <Select className='hdbt-search__dropdown' {...storage.getProps()} />
     </div>
   );

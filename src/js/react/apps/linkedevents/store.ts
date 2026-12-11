@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/suspicious/noImplicitAnyLet: @todo UHF-12501 */
 // Nothing here may read `window`, `document` or `drupalSettings` at module scope: a page can hold
 // several embeds, each with its own store, so every initial value has to come from `configAtom`.
 import { atom, createStore, type Setter } from 'jotai';

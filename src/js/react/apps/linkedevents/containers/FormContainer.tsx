@@ -105,7 +105,7 @@ function FormContainer() {
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
+    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
     <form
       ref={formRef}
       className='hdbt-search--react__form-container'

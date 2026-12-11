@@ -1,3 +1,5 @@
+import type { TargetGroup } from '../types/TargetGroup';
+
 export const BloatingTargetGroups = [
   // Palvelukeskus
   'helsinki:aflfbat76e',
@@ -21,7 +23,7 @@ export const BloatingTargetGroups = [
   'yso:p8105',
 ];
 
-export const TargetGroups = {
+export const TargetGroups: Record<string, TargetGroup> = {
   [Drupal.t('Babies', {}, { context: 'Event search: target group' })]: {
     ids: ['yso:p20513', 'yso:p15937'],
   },

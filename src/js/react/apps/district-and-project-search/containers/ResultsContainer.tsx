@@ -2,8 +2,8 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import type { JSX, SyntheticEvent } from 'react';
 import useSWR from 'swr';
 import { GhostList } from '@/react/common/GhostList';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
 import Pagination from '@/react/common/Pagination';
 import ResultsEmpty from '@/react/common/ResultsEmpty';
 import ResultsError from '@/react/common/ResultsError';
@@ -29,8 +29,7 @@ const ResultsContainer = (): JSX.Element => {
     const proxyUrl = drupalSettings?.helfi_react_search?.elastic_proxy_url;
     const url: string | undefined = proxyUrl;
 
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    return useTimeoutFetch(`${url}/${Settings.INDEX}/_search`, {
+    return timeoutFetch(`${url}/${Settings.INDEX}/_search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: queryString,
@@ -75,7 +74,7 @@ const ResultsContainer = (): JSX.Element => {
   const pages = Math.floor(total / size);
   const addLastPage = total > size && total % size;
 
-  const updatePage = (e: SyntheticEvent<HTMLButtonElement>, index: number) => {
+  const updatePage = (e: SyntheticEvent, index: number) => {
     e.preventDefault();
     setPage(index.toString());
     onPageChange();
@@ -84,18 +83,13 @@ const ResultsContainer = (): JSX.Element => {
   return (
     <div key='results' className='react-search__results'>
       <ResultsHeader
-        resultText={
-          // biome-ignore lint/complexity/noUselessFragments: @todo UHF-12501
-          <>
-            {Drupal.formatPlural(
-              total,
-              '1 search result',
-              '@count search results',
-              {},
-              { context: 'District and project search' },
-            )}
-          </>
-        }
+        resultText={Drupal.formatPlural(
+          total,
+          '1 search result',
+          '@count search results',
+          {},
+          { context: 'District and project search' },
+        )}
         actions={<ResultsSort />}
         actionsClass='hdbt-search--react__results--sort'
         ref={scrollTarget}

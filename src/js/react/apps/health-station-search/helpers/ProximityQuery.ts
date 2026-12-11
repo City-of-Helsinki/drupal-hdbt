@@ -1,3 +1,4 @@
+import type { estypes } from '@elastic/elasticsearch';
 import type BooleanQuery from '@/types/BooleanQuery';
 import AppSettings from '../enum/AppSettings';
 
@@ -16,11 +17,10 @@ const getQueryString = (ids: number[] | null, coordinates: number[] | null, page
     query.bool.must = [{ terms: { id: ids } }];
   }
 
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  let sort: any = [{ name_override: 'asc' }];
+  let sort: estypes.SortCombinations[] = [{ name_override: 'asc' }];
 
   if (coordinates?.length) {
-    sort = [{ _score: 'desc' }, ...sort];
+    sort = [{ _score: { order: 'desc' } }, ...sort];
 
     // Show closest station with Service in Swedish.
     if (svOnly) {

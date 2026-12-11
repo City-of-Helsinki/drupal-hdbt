@@ -3,7 +3,7 @@ import CardItem from '@/react/common/Card';
 import CardPicture from '@/react/common/CardPicture';
 import { useMainImage } from '@/react/common/hooks/useMainImage';
 import { capitalize } from '../../helpers/helpers';
-import type Result from '../../types/Result';
+import type { ResultSource } from '../../types/Result';
 import type TagType from '../../types/TagType';
 
 const ResultCard = ({
@@ -20,7 +20,7 @@ const ResultCard = ({
   project_plan_schedule,
   title_for_ui,
   url,
-}: Result) => {
+}: ResultSource & { _id: string }) => {
   const linkUrl = field_project_external_website ? field_project_external_website[0] : `${url}`;
   let imageAlt = field_project_image_alt && field_project_image_alt?.[0] !== '""' ? field_project_image_alt[0] : '';
   imageAlt =

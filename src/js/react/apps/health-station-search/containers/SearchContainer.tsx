@@ -12,7 +12,6 @@ const SearchContainer = () => {
   const setParams = useSetAtom(paramsAtom);
   const initialParams = useInitialParams({ home_address: '' });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: @todo UHF-12501
   useEffect(() => {
     if (initialParams) {
       setParams(initialParams);
@@ -20,7 +19,7 @@ const SearchContainer = () => {
     if (initialParams?.home_address) {
       setKeyword(initialParams.home_address);
     }
-  }, []);
+  }, [initialParams, setKeyword, setParams]);
 
   return (
     <Suspense fallback={<GhostList count={AppSettings.size} />}>

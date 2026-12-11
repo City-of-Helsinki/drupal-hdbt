@@ -1,6 +1,6 @@
 import { useAtomValue } from 'jotai';
 import useSWR from 'swr';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import getQueryString from '../helpers/GetQueryString';
 import configurationsAtom from '../store';
 import type SearchParams from '../types/SearchParams';
@@ -15,8 +15,7 @@ const UseQuery = (params: SearchParams) => {
       return;
     }
 
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    return useTimeoutFetch(`${baseUrl}/${index}/_search`, {
+    return timeoutFetch(`${baseUrl}/${index}/_search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: getQueryString(address),

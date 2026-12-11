@@ -5,8 +5,7 @@ import type TagType from '@/types/TagType';
 interface TagsProps {
   tags: Array<TagType>;
   isInteractive?: boolean;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  langAttribute?: any;
+  langAttribute?: { lang?: string };
   insideCard?: boolean;
 }
 
@@ -31,17 +30,16 @@ export function Tags({ tags, isInteractive, langAttribute, insideCard }: TagsPro
       role: insideCard ? 'group' : undefined, // When inside a card, use role="group" to group the tags together.
     },
     <ul className={`content-tags__tags ${typeClass}`}>
-      {tags.map((item: TagType, key: number) => (
+      {tags.map((item: TagType, index: number) => (
         <li
-          // biome-ignore lint/suspicious/noArrayIndexKey: @todo UHF-12501
-          key={`{item.tag}-${key}`}
+          // Tag labels are not guaranteed to be unique, so the index disambiguates.
+          // biome-ignore lint/suspicious/noArrayIndexKey: the list is static and never reordered
+          key={`${item.tag}-${index}`}
           className='content-tags__tags__tag'
           {...langAttribute}
         >
-          {/* @todo UHF-11117 Check if this works after react is updated */}
-          {/* @ts-ignore */}
           <Tag className={`${item.color ? `content-tags__tags__tag--${item.color}` : ''}`} iconStart={item.iconStart}>
-            {item.tag}
+            {item.tag ?? ''}
           </Tag>
         </li>
       ))}

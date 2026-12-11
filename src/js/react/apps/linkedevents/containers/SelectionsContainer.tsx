@@ -1,5 +1,4 @@
-// biome-ignore-all lint/correctness/noUnusedFunctionParameters: @todo UHF-12501
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { type PrimitiveAtom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type MouseEventHandler, memo, type ReactNode } from 'react';
 import FilterButton from '@/react/common/FilterButton';
 import getDateString from '@/react/common/helpers/GetDateString';
@@ -103,7 +102,7 @@ type FilterBulletsProps = {
   url: string | null;
 };
 
-const FilterBullets = ({ showClearButton, resetForm, children, url }: FilterBulletsProps) => {
+const FilterBullets = ({ showClearButton, resetForm, children }: FilterBulletsProps) => {
   // SelectionWrapper hasContent doesn't work for this, we need to bind the check to
   // showClearButton which checks if any of the filters have values
   if (!showClearButton) {
@@ -118,14 +117,13 @@ const FilterBullets = ({ showClearButton, resetForm, children, url }: FilterBull
 };
 
 type ListFilterBulletsProps = {
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  updater: Function;
+  updater: (values: OptionType[]) => void;
   valueKey: string;
   values: OptionType[];
   url: string | null;
 };
 
-const ListFilterBullets = ({ updater, values, valueKey, url }: ListFilterBulletsProps) => {
+const ListFilterBullets = ({ updater, values, valueKey }: ListFilterBulletsProps) => {
   const updateParams = useSetAtom(updateParamsAtom);
   const updateUrl = useSetAtom(updateUrlAtom);
   const setClearFilterSignal = useSetAtom(clearFilterSignalAtom);
@@ -139,8 +137,7 @@ const ListFilterBullets = ({ updater, values, valueKey, url }: ListFilterBullets
     const index = newValue.findIndex((selection: OptionType) => selection.value === value);
     newValue.splice(index, 1);
     updater(newValue);
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    updateParams({ [valueKey]: newValue.map((v: any) => v.value).join(',') });
+    updateParams({ [valueKey]: newValue.map((v) => v.value).join(',') });
     updateUrl();
 
     setClearFilterSignal({ key: valueKey });
@@ -160,15 +157,14 @@ const ListFilterBullets = ({ updater, values, valueKey, url }: ListFilterBullets
 };
 
 type CheckboxFilterBulletProps = {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  atom: any;
+  atom: PrimitiveAtom<boolean>;
   valueKey: string;
   label: string;
   url: string | null;
   value: boolean;
 };
 
-const CheckboxFilterBullet = ({ atom, valueKey, label, url, value }: CheckboxFilterBulletProps) => {
+const CheckboxFilterBullet = ({ atom, valueKey, label, value }: CheckboxFilterBulletProps) => {
   const setValue = useSetAtom(atom);
   const resetParam = useSetAtom(resetParamAtom);
   const updateUrl = useSetAtom(updateUrlAtom);
@@ -191,13 +187,7 @@ const CheckboxFilterBullet = ({ atom, valueKey, label, url, value }: CheckboxFil
 
 type DateFilterBulletProps = { startDate: Date | undefined; endDate: Date | undefined; url: string | null };
 
-const TypeFilterBullets = ({
-  eventTypeSelection,
-  url,
-}: {
-  eventTypeSelection: EventTypeOption[];
-  url: string | null;
-}) => {
+const TypeFilterBullets = ({ eventTypeSelection }: { eventTypeSelection: EventTypeOption[]; url: string | null }) => {
   const setEventTypeSelection = useSetAtom(eventTypeAtom);
   const updateParams = useSetAtom(updateParamsAtom);
   const updateUrl = useSetAtom(updateUrlAtom);
@@ -228,7 +218,7 @@ const TypeFilterBullets = ({
   );
 };
 
-const DateFilterBullet = ({ startDate, endDate, url }: DateFilterBulletProps) => {
+const DateFilterBullet = ({ startDate, endDate }: DateFilterBulletProps) => {
   const setStartDate = useSetAtom(startDateAtom);
   const setEndDate = useSetAtom(endDateAtom);
   const resetParam = useSetAtom(resetParamAtom);
@@ -252,7 +242,7 @@ const DateFilterBullet = ({ startDate, endDate, url }: DateFilterBulletProps) =>
   );
 };
 
-const TargetGroupsBullets = ({ targetGroups, url }: { targetGroups: OptionType[]; url: string | null }) => {
+const TargetGroupsBullets = ({ targetGroups }: { targetGroups: OptionType[]; url: string | null }) => {
   const setTargetGroups = useSetAtom(targetGroupsAtom);
   const updateParams = useSetAtom(updateParamsAtom);
   const updateUrl = useSetAtom(updateUrlAtom);
@@ -279,13 +269,10 @@ const TargetGroupsBullets = ({ targetGroups, url }: { targetGroups: OptionType[]
   );
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-const updateSelections = (prev: any, next: any) => {
-  if (prev.url === next.url) {
-    return true;
-  }
-  return false;
-};
+// Each bullet component takes the current url as a prop only so that memo
+// re-renders them when the url changes.
+type UrlProps = { url: string | null };
+const updateSelections = (prev: UrlProps, next: UrlProps) => prev.url === next.url;
 
 const FilterBulletsWrapper = memo(FilterBullets, updateSelections);
 const ListFilterPills = memo(ListFilterBullets, updateSelections);
@@ -293,4 +280,4 @@ const CheckboxFilterPill = memo(CheckboxFilterBullet, updateSelections);
 const DateFilterPill = memo(DateFilterBullet, updateSelections);
 const TypeFilterPills = memo(TypeFilterBullets, updateSelections);
 const TargetGroupPills = memo(TargetGroupsBullets, updateSelections);
-export default memo(SelectionsContainer, updateSelections);
+export default memo(SelectionsContainer);

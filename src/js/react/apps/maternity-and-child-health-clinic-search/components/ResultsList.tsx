@@ -10,22 +10,28 @@ import ResultsError from '@/react/common/ResultsError';
 import ResultsHeader from '@/react/common/ResultsHeader';
 import ResultsMap from '@/react/common/ResultsMap';
 import TabList from '@/react/common/TabList';
+import type { AggregationItem } from '@/types/Aggregation';
 import type Result from '@/types/Result';
 import AppSettings from '../enum/AppSettings';
 import { paramsAtom } from '../store';
 import type { MaternityAndChildHealthClinic } from '../types/MaternityAndChildHealthClinic';
 import ResultCard from './ResultCard';
 
+type ResultsData = {
+  addressError?: boolean;
+  addressName?: string;
+  aggregations?: { ids?: { buckets: AggregationItem[] } };
+  hits?: { hits: Result<MaternityAndChildHealthClinic>[]; total: { value: number } };
+};
+
 type ResultsListProps = {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  data: any;
+  data?: ResultsData | null;
   error: string | Error;
   isLoading: boolean;
   isValidating: boolean;
   page?: number;
   queryString: string;
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  updatePage: Function;
+  updatePage: (page: number) => void;
 };
 
 const ResultsList = ({ data, error, isLoading, isValidating, page, queryString, updatePage }: ResultsListProps) => {
@@ -71,10 +77,7 @@ const ResultsList = ({ data, error, isLoading, isValidating, page, queryString, 
   const sv_id = results?.[0]?._source?.id?.[0];
   const mapIds =
     home_address && sv_only && sv_id
-      ? data?.aggregations?.ids?.buckets?.filter(
-          // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-          (item: any) => item.key === sv_id,
-        )
+      ? data?.aggregations?.ids?.buckets?.filter((item) => item.key === sv_id)
       : data?.aggregations?.ids?.buckets;
 
   return (

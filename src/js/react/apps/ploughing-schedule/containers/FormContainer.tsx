@@ -38,8 +38,9 @@ const FormContainer = ({ initialParams }: { initialParams?: SearchParams | null 
           }
 
           const hits = data?.hits?.hits ?? [];
-          // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-          const streetNames: SuggestionItemType[] = hits.map((hit: any) => ({ value: hit.fields.street_name[0] }));
+          const streetNames: SuggestionItemType[] = hits.map((hit: { fields: { street_name: string[] } }) => ({
+            value: hit.fields.street_name[0],
+          }));
 
           return streetNames.filter(
             (item, itemIndex, self) => itemIndex === self.findIndex((curr) => curr.value === item.value),

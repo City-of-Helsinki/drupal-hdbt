@@ -25,8 +25,7 @@ const UseProximityQuery = (params: SearchParams) => {
 
     if (home_address) {
       let addresses = await getAddresses(getAddressUrls(home_address));
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      addresses = addresses.filter((_address: any) => _address.results.length);
+      addresses = addresses.filter((_address) => _address.results.length);
 
       if (addresses.length) {
         resolvedName = getNameTranslation(addresses[0].results[0].name, drupalSettings.path.currentLanguage);

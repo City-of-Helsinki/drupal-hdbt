@@ -48,8 +48,7 @@ export type CardItemProps = {
   daterange?: string | JSX.Element;
   dateRangeLabel?: string;
   distance?: string;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  langAttribute?: any;
+  langAttribute?: { lang?: string };
   language?: string;
   languageEducation?: string;
   languageLabel?: string;

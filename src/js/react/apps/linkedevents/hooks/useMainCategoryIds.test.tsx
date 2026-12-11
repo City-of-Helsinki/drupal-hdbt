@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import LinkedEvents from '@/react/common/enum/LinkedEvents';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import { useMainCategoryIds } from './useMainCategoryIds';
 
-vi.mock('@/react/common/hooks/useTimeoutFetch', () => ({ default: vi.fn() }));
+vi.mock('@/react/common/helpers/TimeoutFetch', () => ({ default: vi.fn() }));
 
-const mockedFetch = vi.mocked(useTimeoutFetch);
+const mockedFetch = vi.mocked(timeoutFetch);
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <SWRConfig value={{ provider: () => new Map() }}>{children}</SWRConfig>

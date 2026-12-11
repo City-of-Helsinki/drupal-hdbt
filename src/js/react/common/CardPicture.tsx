@@ -57,14 +57,8 @@ const CardPicture = (props: CardPictureProps) => {
 
   return (
     <picture>
-      {derivedSources.map((source, index) => (
-        <source
-          // biome-ignore lint/suspicious/noArrayIndexKey: @todo UHF-12501
-          key={index}
-          srcSet={source.srcSet}
-          media={source.media}
-          type={source.type}
-        />
+      {derivedSources.map((source) => (
+        <source key={source.media} srcSet={source.srcSet} media={source.media} type={source.type} />
       ))}
       <img src={derivedSrc} alt='' data-photographer={photographer || imageOverride?.photographer} {...rest} />
     </picture>

@@ -48,9 +48,9 @@ function Collapsible({
   const getHandle = () => {
     if (showHandle !== false) {
       return isActive ? (
-        <Icon icon='angle-up' className='collapsible__handle' onClick={() => setActive(!isActive)} />
+        <Icon icon='angle-up' className='collapsible__handle' />
       ) : (
-        <Icon icon='angle-down' className='collapsible__handle' onClick={() => setActive(!isActive)} />
+        <Icon icon='angle-down' className='collapsible__handle' />
       );
     }
   };

@@ -16,10 +16,7 @@ function LocationFilter() {
   const onChange = (selectedOptions: OptionType[]) => {
     setLocationFilter(selectedOptions);
     updateParams({
-      [ApiKeys.LOCATION]: selectedOptions
-        // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-        .map((location: any) => location.value)
-        .join(','),
+      [ApiKeys.LOCATION]: selectedOptions.map((location) => location.value).join(','),
     });
   };
 

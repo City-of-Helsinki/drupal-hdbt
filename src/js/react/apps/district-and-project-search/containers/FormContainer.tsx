@@ -118,8 +118,7 @@ const FormContainer = () => {
   const currentLanguage = getCurrentLanguage(window.drupalSettings.path.currentLanguage);
 
   return (
-    // Our typings are lagging behind since our react version is locked. If we want to wrap all search forms in search, we should do so and use ts-ignore instead.
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
+    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
     <form
       onSubmit={handleSubmit}
       role='search'
