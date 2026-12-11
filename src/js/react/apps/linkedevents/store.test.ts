@@ -1,18 +1,33 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { optionDefaults } from './enum/OptionDefaults';
 import { readEventListConfig } from './helpers/ReadEventListConfig';
 import { targetGroupsToParams } from './helpers/TargetGroupsToParams';
 import {
+  initializeStateAtom,
+  keywordAtom,
+  syncFromUrlAtom as syncCrossStudiesFromUrlAtom,
+  teachingModeAtom,
+  visibleParams,
+} from './modules/cross-institution-studies/store';
+import {
   addressAtom,
+  addressInitializationRunAtom,
   clearSignalAtom,
   createEventsStore,
   paramsAtom,
   resetFormAtom,
   settingsAtom,
   submittedParamsAtom,
+  syncFromUrlAtom,
   topicSelectionAtom,
   updateParamsAtom,
   updateUrlAtom,
 } from './store';
+
+vi.mock('@/react/common/helpers/ServiceMap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/react/common/helpers/ServiceMap')>()),
+  getAddressCoordinates: vi.fn(async (address?: string | null) => (address ? [60.17, 24.94, address] : null)),
+}));
 
 const API = 'https://api.hel.fi/linkedevents/v1/event/';
 
@@ -183,6 +198,93 @@ describe('event list store', () => {
       await store.set(updateUrlAtom);
 
       expect(window.location.search).toBe('');
+    });
+  });
+
+  describe('history navigation', () => {
+    let pushState: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      window.history.replaceState({}, '', '/');
+      pushState = vi.spyOn(window.history, 'pushState');
+    });
+
+    const crossStudiesStore = (index = 0) => {
+      drupalSettings.helfi_events.data['1375'].useCrossInstitutionalStudiesForm = true;
+      const store = storeFor('1375', index);
+      store.set(initializeStateAtom, new Map());
+      return store;
+    };
+
+    const search = async (store: ReturnType<typeof storeFor>, keyword: string) => {
+      store.set(keywordAtom, keyword);
+      store.set(updateParamsAtom, { combined_text: keyword });
+      await store.set(updateUrlAtom, visibleParams);
+    };
+
+    it('restores the cross-institutional studies search from the url without writing history', async () => {
+      const store = crossStudiesStore();
+      await search(store, 'kemia');
+      await search(store, 'fysiikka');
+      store.set(teachingModeAtom, [{ ...optionDefaults, label: 'Remote', value: 'yso:p26626' }]);
+      pushState.mockClear();
+
+      store.set(syncCrossStudiesFromUrlAtom, new URLSearchParams('combined_text=kemia'));
+
+      expect(pushState).not.toHaveBeenCalled();
+      expect(store.get(keywordAtom)).toBe('kemia');
+      expect(store.get(teachingModeAtom)).toEqual([]);
+      expect(store.get(submittedParamsAtom).get('combined_text')).toBe('kemia');
+      // The paragraph's own params are kept.
+      expect(store.get(submittedParamsAtom).get('event_type')).toBe('General');
+    });
+
+    it('clears the cross-institutional studies search when navigating back to an empty url', async () => {
+      const store = crossStudiesStore();
+      await search(store, 'kemia');
+
+      store.set(syncCrossStudiesFromUrlAtom, new URLSearchParams(''));
+
+      expect(store.get(keywordAtom)).toBe('');
+      expect(store.get(submittedParamsAtom).has('combined_text')).toBe(false);
+      expect(store.get(paramsAtom).has('combined_text')).toBe(false);
+    });
+
+    it('ignores popstate events that leave the query string alone, such as hash links', async () => {
+      const store = crossStudiesStore();
+      await search(store, 'kemia');
+      // Staged, not yet submitted.
+      store.set(keywordAtom, 'fysiikka');
+
+      store.set(syncCrossStudiesFromUrlAtom, new URLSearchParams(window.location.search));
+
+      expect(store.get(keywordAtom)).toBe('fysiikka');
+    });
+
+    it('is ignored by an embed that does not own the url', () => {
+      const store = crossStudiesStore(1);
+
+      store.set(syncCrossStudiesFromUrlAtom, new URLSearchParams('combined_text=kemia'));
+
+      expect(store.get(keywordAtom)).toBe('');
+    });
+
+    it('restores the home address handed over in the url without writing history', async () => {
+      window.history.replaceState({}, '', '/?home_address=Kotikatu 1');
+      const store = storeFor('1375', 0, '?home_address=Kotikatu 1');
+      // As on page load: the handed over address has been searched.
+      store.set(addressInitializationRunAtom, true);
+      // Searching another address removes the param from the url.
+      store.set(addressAtom, 'Toinen katu 2');
+      await store.set(updateUrlAtom);
+      expect(window.location.search).toBe('');
+      pushState.mockClear();
+
+      await store.set(syncFromUrlAtom, new URLSearchParams('home_address=Kotikatu 1'));
+
+      expect(pushState).not.toHaveBeenCalled();
+      expect(store.get(addressAtom)).toBe('Kotikatu 1');
+      expect(store.get(submittedParamsAtom).get('dwithin_origin')).toBe('60.17,24.94');
     });
   });
 

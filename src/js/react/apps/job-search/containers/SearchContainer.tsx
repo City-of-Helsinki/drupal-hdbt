@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import useSWRImmutable from 'swr/immutable';
 import { GhostList } from '@/react/common/GhostList';
 import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
+import usePopState from '@/react/common/hooks/usePopState';
 import GlobalSettings from '../enum/Global';
 import Global from '../enum/Global';
 import {
@@ -12,7 +13,13 @@ import {
   PROMOTED_IDS,
   TASK_AREA_OPTIONS,
 } from '../query/queries';
-import { configurationsAtom, getElasticUrlAtom, initializeSearchAtom } from '../store';
+import {
+  configurationsAtom,
+  getElasticUrlAtom,
+  initializeSearchAtom,
+  isDynamicSearch,
+  syncFromUrlAtom,
+} from '../store';
 import FormContainer from './FormContainer';
 import ResultsContainer from './ResultsContainer';
 
@@ -35,6 +42,12 @@ const aggsQuery = [
 const SearchContainer = () => {
   const configurations = useAtomValue(configurationsAtom);
   const initializeSearch = useSetAtom(initializeSearchAtom);
+  const syncFromUrl = useSetAtom(syncFromUrlAtom);
+  usePopState((params) => {
+    if (isDynamicSearch()) {
+      syncFromUrl(params);
+    }
+  });
   const proxyUrl = useAtomValue(getElasticUrlAtom);
   const { index } = Global;
   const fetcher = async () => {

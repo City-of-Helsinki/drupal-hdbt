@@ -3,18 +3,22 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
 import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
+import usePopState from '@/react/common/hooks/usePopState';
 import { LiftCard } from '../components/LiftCard';
 import ApiKeys from '../enum/ApiKeys';
 import { HOME_ADDRESS_PARAM } from '../enum/QueryParams';
 import { ResultCard } from '../modules/cross-institution-studies/components/ResultCard';
 import { ResultsSort } from '../modules/cross-institution-studies/components/ResultsSort';
 import { CrossStudiesFormContainer } from '../modules/cross-institution-studies/containers/CrossStudiesFormContainer';
+import { syncFromUrlAtom as syncCrossStudiesFromUrlAtom } from '../modules/cross-institution-studies/store';
 import {
   addressInitializationRunAtom,
   formErrorsAtom,
   initialQueryAtom,
   loadableUrlAtom,
+  ownsPageUrlAtom,
   settingsAtom,
+  syncFromUrlAtom,
   updateUrlAtom,
   useFixturesAtom,
 } from '../store';
@@ -31,6 +35,13 @@ const SWR_REFRESH_OPTIONS = {
   refreshInterval: 6000000, // 10 minutes,in millis
 };
 
+const HistorySync = ({ crossStudies }: { crossStudies: boolean }) => {
+  const syncFromUrl = useSetAtom(crossStudies ? syncCrossStudiesFromUrlAtom : syncFromUrlAtom);
+  usePopState(syncFromUrl);
+
+  return null;
+};
+
 const SearchContainer = () => {
   const [retriesExhausted, setRetriesExhausted] = useState(false);
   const settings = useAtomValue(settingsAtom);
@@ -39,6 +50,7 @@ const SearchContainer = () => {
   const updateUrl = useSetAtom(updateUrlAtom);
   const [addressInitializationRun, setAddressInitializationRun] = useAtom(addressInitializationRunAtom);
   const initialQuery = useAtomValue(initialQueryAtom);
+  const ownsPageUrl = useAtomValue(ownsPageUrlAtom);
   const initialStateSet = useRef(false);
 
   const { useCrossInstitutionalStudiesForm } = settings;
@@ -136,6 +148,7 @@ const SearchContainer = () => {
 
   return (
     <>
+      {ownsPageUrl && !isLifts && <HistorySync crossStudies={useCrossInstitutionalStudiesForm} />}
       {useCrossInstitutionalStudiesForm ? (
         <CrossStudiesFormContainer initialized={initialStateSet.current} initialize={setInitialStateInitialized} />
       ) : (
