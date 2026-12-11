@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\Core\Language\Language;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Url;
@@ -37,22 +38,26 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  * Retrieve possible theme color palette override.
  */
 function hdbt_get_theme_color_override(): string|FALSE {
-  $color = &drupal_static(__FUNCTION__);
+  // Cache the result for the rest of the request.
+  $cache = \Drupal::cache('memory');
+  if ($cached = $cache->get(__FUNCTION__)) {
+    return $cached->data;
+  }
 
-  if (!isset($color)) {
-    $color = FALSE;
-    if (Drupal::moduleHandler()->moduleExists('hdbt_admin_tools')) {
-      $page_entity = hdbt_admin_tools_get_page_entity();
-      if (
-        !empty($page_entity) &&
-        $page_entity instanceof ContentEntityInterface &&
-        $page_entity->hasField('color_palette') &&
-        !empty($page_entity->color_palette->value)
-      ) {
-        $color = $page_entity->color_palette->value;
-      }
+  $color = FALSE;
+  if (Drupal::moduleHandler()->moduleExists('hdbt_admin_tools')) {
+    $page_entity = hdbt_admin_tools_get_page_entity();
+    if (
+      !empty($page_entity) &&
+      $page_entity instanceof ContentEntityInterface &&
+      $page_entity->hasField('color_palette') &&
+      !empty($page_entity->color_palette->value)
+    ) {
+      $color = $page_entity->color_palette->value;
     }
   }
+
+  $cache->set(__FUNCTION__, $color);
   return $color;
 }
 
@@ -190,7 +195,7 @@ function hdbt_get_settings(string $setting, string $group = 'site_settings'): st
  *
  * @param string $langcode
  *   The language code.
- * @param array $query
+ * @param array<string, string> $query
  *   Optional query parameters to append to the URL, for example
  *   ['bundles' => 'contacts'].
  *
@@ -939,8 +944,11 @@ function hdbt_preprocess_paragraph__liftup_with_image(&$variables) {
 
 /**
  * Implements hook_preprocess_paragraph__HOOK().
+ *
+ * @param array<string, mixed> $variables
+ *   The variables array.
  */
-function hdbt_preprocess_paragraph__contact_search(&$variables) {
+function hdbt_preprocess_paragraph__contact_search(array &$variables): void {
   $paragraph = $variables['paragraph'];
   $paragraph_type = $paragraph->getType();
 
@@ -994,14 +1002,19 @@ function _hdbt_get_paragraph_position(ParagraphInterface $paragraph): array {
     return [1, 1];
   }
 
+  $items = $parent->get($field_name);
+  if (!$items instanceof EntityReferenceFieldItemListInterface) {
+    return [1, 1];
+  }
+
   $position = 1;
   $total = 0;
-  foreach ($parent->get($field_name) as $item) {
-    if ($item->entity?->bundle() !== $paragraph->bundle()) {
+  foreach ($items->referencedEntities() as $entity) {
+    if ($entity->bundle() !== $paragraph->bundle()) {
       continue;
     }
     $total++;
-    if ((int) $item->entity->id() === (int) $paragraph->id()) {
+    if ((int) $entity->id() === (int) $paragraph->id()) {
       $position = $total;
     }
   }
