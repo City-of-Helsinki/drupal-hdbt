@@ -68,6 +68,9 @@
         </button>
       </div>
     </div>
+    {% if required_error_text %}
+      <span class="hds-text-input hds-text-input__error-text" id="search-form-{{search_id}}-error" data-search-required-error role="alert" hidden>{{ required_error_text }}</span>
+    {% endif %}
     {% if help_text or help_text_link_url %}
       <span class="hds-search-input__helper-text">
         {{ help_text }}{% if help_text_link_url %} {{ link(help_text_link_text, help_text_link_url, help_text_link_attributes) }}{% endif %}

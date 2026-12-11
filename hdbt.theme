@@ -949,12 +949,64 @@ function hdbt_preprocess_paragraph__contact_search(&$variables) {
     $langcode = $variables['language']->getId();
     $variables['help_text_link_url'] = Url::fromUri(GlobalUrl::AiRegister->url($langcode));
     $search_params = ['bundles' => 'contacts'];
-    // The URL with params is used by the no-JS link. The form submits via GET,
-    // which drops the action's query string, so params are also passed as
-    // hidden inputs.
+
     $variables['helfi_search_form_url'] = _hdbt_resolve_ai_search_form_url($langcode, $search_params);
     $variables['helfi_search_form_params'] = $search_params;
+
+    // Make the search landmark label and element IDs unique when the page
+    // has more than one contact search block.
+    [$position, $total] = _hdbt_get_paragraph_position($paragraph);
+    $variables['contact_search_id'] = $position > 1 ? 'contact-search-' . $position : 'contact-search';
+    $variables['contact_search_aria_label'] = $total > 1
+      ? t('Search for contact information @number', ['@number' => $position], ['context' => 'Contact search block'])
+      : t('Search for contact information', [], ['context' => 'Contact search block']);
+
+    // The position depends on the parent, so re-render when it changes.
+    if ($parent = $paragraph->getParentEntity()) {
+      $variables['#cache']['tags'] = Cache::mergeTags(
+        $variables['#cache']['tags'] ?? [],
+        $parent->getCacheTags(),
+      );
+    }
   }
+}
+
+/**
+ * Gets the position of a paragraph among same-type siblings in its parent.
+ *
+ * @param \Drupal\paragraphs\ParagraphInterface $paragraph
+ *   The paragraph.
+ *
+ * @return int[]
+ *   The 1-based position of the paragraph and the total number of paragraphs
+ *   of the same type in the parent field. Both are 1 if the parent can't be
+ *   resolved.
+ */
+function _hdbt_get_paragraph_position(ParagraphInterface $paragraph): array {
+  $parent = $paragraph->getParentEntity();
+  $field_name = $paragraph->get('parent_field_name')->value;
+
+  if (
+    !$parent instanceof ContentEntityInterface ||
+    !$field_name ||
+    !$parent->hasField($field_name)
+  ) {
+    return [1, 1];
+  }
+
+  $position = 1;
+  $total = 0;
+  foreach ($parent->get($field_name) as $item) {
+    if ($item->entity?->bundle() !== $paragraph->bundle()) {
+      continue;
+    }
+    $total++;
+    if ((int) $item->entity->id() === (int) $paragraph->id()) {
+      $position = $total;
+    }
+  }
+
+  return [$position, max($total, 1)];
 }
 
 /**

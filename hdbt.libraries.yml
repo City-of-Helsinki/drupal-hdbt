@@ -380,6 +380,16 @@ search-helper:
       minified: true
     }
 
+contact-search-block-form-validation:
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  js:
+    dist/js/contactSearchBlockFormValidation.min.js: {
+      minified: true
+    }
+  dependencies:
+    - core/drupal
+    - core/once
+
 search-suggestions:
   version: HELFI_DEPLOYMENT_IDENTIFIER
   js:

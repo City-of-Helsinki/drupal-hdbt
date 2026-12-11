@@ -1,4 +1,5 @@
 {% block paragraph %}
+  {{ attach_library('hdbt/contact-search-block-form-validation') }}
   {% embed "@hdbt/misc/component.twig" with
     {
       component_classes: [
@@ -19,10 +20,12 @@
         {% block banner_content %}
           {% include "@hdbt/component/helfi-search-form.twig" with {
             label: 'Name of the person or entity'|t({}, {'context': 'Contact search block'}),
+            aria_label: contact_search_aria_label,
             help_text: 'The search uses artificial intelligence.'|t({}, {'context': 'Site search'}),
             help_text_link_url: help_text_link_url,
             help_text_link_text: 'Read about the use of AI in search.'|t({}, {'context': 'Site search'}),
-            search_id: 'contact-search',
+            required_error_text: 'Name of the person or entity is required.'|t({}, {'context': 'Contact search block'}),
+            search_id: contact_search_id,
           } %}
 
           <noscript class="header-search__javascript-disabled">

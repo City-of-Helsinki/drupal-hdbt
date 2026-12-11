@@ -2252,12 +2252,20 @@ msgid "Search for contact information"
 msgstr "Sök kontaktuppgifter"
 
 msgctxt "Contact search block"
+msgid "Search for contact information @number"
+msgstr "Sök kontaktuppgifter @number"
+
+msgctxt "Contact search block"
 msgid "You can search for the contact information of persons or entities by name. Search results will open on the site&lsquo;s search page."
 msgstr "Du kan söka personers eller enheters kontaktuppgifter på namnet. Sökresultaten visas på webbplatsens söksida."
 
 msgctxt "Contact search block"
 msgid "Name of the person or entity"
 msgstr "Personens eller enhetens namn"
+
+msgctxt "Contact search block"
+msgid "Name of the person or entity is required."
+msgstr "Personens eller enhetens namn är obligatoriskt."
 
 msgctxt "Contact search block, no javascript"
 msgid "Contact search"
