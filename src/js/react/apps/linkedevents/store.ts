@@ -345,8 +345,6 @@ export const submittedParamsAtom = atomWithDefault<URLSearchParams>(
   (get) => new URLSearchParams(get(initialParamsAtom)),
 );
 
-// Runs the staged search. With writeHistory false (history navigation) nothing is pushed to
-// history, so the forward history is kept.
 export const updateUrlAtom = atom(
   null,
   async (get, set, visibleParams: string[] | null = null, writeHistory: boolean = true) => {

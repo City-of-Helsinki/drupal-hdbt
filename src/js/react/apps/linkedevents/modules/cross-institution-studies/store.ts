@@ -35,11 +35,8 @@ export const visibleParams = [
 
 type DateOptions = Map<string, { start?: Date; end?: Date }>;
 
-// Set on initialization, so history navigation can map dates in the url back to an option.
 const dateOptionsAtom = atom<DateOptions>(new Map());
 
-// Sets the form and the submitted search from the query string. Used on load and on history
-// navigation. Never writes to history.
 const applyQuery = (set: Setter, query: URLSearchParams, baseParams: URLSearchParams, dateOptions: DateOptions) => {
   const params = new URLSearchParams(query);
 
@@ -135,13 +132,11 @@ export const initializeStateAtom = atom(null, (get, set, dateOptions: DateOption
   applyQuery(set, new URLSearchParams(get(initialQueryAtom)), get(paramsAtom), dateOptions);
 });
 
-// Syncs the form and results after browser back / forward navigation.
 export const syncFromUrlAtom = atom(null, (get, set, params: URLSearchParams) => {
   if (!set(claimHistorySearchAtom, params)) {
     return;
   }
 
-  // Values missing from the url fall back to the defaults.
   set(keywordAtom, '');
   set(startDateAtom, []);
   set(teachingModeAtom, []);
