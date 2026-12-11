@@ -1602,6 +1602,18 @@ msgid "Search alert subscription failed. Please try again."
 msgstr "Beställningen av sökvakten misslyckades. Du kan försöka igen."
 
 msgctxt "Search monitor"
+msgid "Subscription failed"
+msgstr "Beställningen misslyckades"
+
+msgctxt "Search monitor"
+msgid "The search alert service is temporarily unavailable. Please try again later."
+msgstr "Sökvaktstjänsten är tillfälligt otillgänglig. Försök igen senare."
+
+msgctxt "Search monitor"
+msgid "You have tried to subscribe too many times. Please try again later."
+msgstr "Du har försökt beställa för många gånger. Försök igen senare."
+
+msgctxt "Search monitor"
 msgid "Notification"
 msgstr "Avisering"
 
