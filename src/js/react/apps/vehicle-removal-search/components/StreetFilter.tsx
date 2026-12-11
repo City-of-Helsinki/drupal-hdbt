@@ -4,6 +4,7 @@ import { useSetAtom } from 'jotai';
 import { useAtomCallback } from 'jotai/utils';
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 import { defaultMultiSelectTheme } from '@/react/common/constants/selectTheme';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import { clearAllSelectionsFromStorage, updateSelectionsInStorage } from '@/react/common/helpers/HDS';
 import { Events } from '../enum/Event';
 import { streetsAtom } from '../store';
@@ -12,7 +13,7 @@ import { streetsAtom } from '../store';
  * Query street name suggestions from Elasticsearch.
  */
 const useStreetSuggestions = (currentLanguage: string) => {
-  const url = drupalSettings?.helfi_react_search?.elastic_proxy_url;
+  const url = getElasticUrl();
   const supportedLanguages = ['fi', 'sv', 'en'];
   const lang = supportedLanguages.includes(currentLanguage) ? currentLanguage : 'fi';
 

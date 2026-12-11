@@ -1,4 +1,5 @@
 import { atom } from 'jotai';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import NewsSearchParams from './helpers/NewsSearchParams';
 import type URLParams from './types/URLParams';
 
@@ -63,10 +64,4 @@ export const setPageAtom = atom(null, (get, set, page: number) => {
   set(urlUpdateAtom, { ...urlParams, page });
 });
 
-declare const ELASTIC_DEV_URL: string | undefined;
-const getElasticUrl = () => {
-  const devUrl = typeof ELASTIC_DEV_URL !== 'undefined' ? ELASTIC_DEV_URL : undefined;
-
-  return devUrl || drupalSettings.helfi_news_archive.elastic_proxy_url;
-};
-export const getElasticUrlAtom = atom(getElasticUrl);
+export const getElasticUrlAtom = atom(() => getElasticUrl(drupalSettings.helfi_news_archive.elastic_proxy_url));

@@ -1,7 +1,6 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501 */
 import { atom } from 'jotai';
-
-declare const ELASTIC_DEV_URL: string | undefined;
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 
 import { stateToURLParams } from '@/react/common/helpers/StateToURLParams';
 import type Result from '@/types/Result';
@@ -519,9 +518,4 @@ export const getEmploymentSearchIdMap = atom((get) => {
 
 export const monitorSubmittedAtom = atom(false);
 
-const getElasticUrl = () => {
-  const devUrl = typeof ELASTIC_DEV_URL !== 'undefined' ? ELASTIC_DEV_URL : '';
-
-  return devUrl || drupalSettings?.helfi_react_search?.elastic_proxy_url || '';
-};
 export const getElasticUrlAtom = atom(getElasticUrl());
