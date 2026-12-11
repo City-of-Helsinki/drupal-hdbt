@@ -3,7 +3,6 @@ import type { JSX } from 'react';
 import FilterButton from '@/react/common/FilterButton';
 import transformDropdownsValues from '@/react/common/helpers/Params';
 import SelectionsWrapper from '@/react/common/SelectionsWrapper';
-import type OptionType from '@/types/OptionType';
 import SearchComponents from '../enum/SearchComponents';
 import {
   a1Atom,
@@ -21,6 +20,7 @@ import {
   weightedEducationAtom,
   weightedEducationSelectionAtom,
 } from '../store';
+import type OptionType from '../types/OptionType';
 import type SearchParams from '../types/SearchParams';
 
 type SelectionsContainerProps = {
@@ -178,8 +178,7 @@ const SelectionsContainer = ({ keys }: SelectionsContainerProps) => {
 export default SelectionsContainer;
 
 type ListFilterProps = {
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  updater: Function;
+  updater: (values: OptionType[]) => void;
   valueKey: string;
   values: OptionType[];
   labelPrefix?: string;

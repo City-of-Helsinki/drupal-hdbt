@@ -19,7 +19,7 @@ export const GhostList = ({
       {Drupal.t('Search results are loading', {}, { context: 'React search: results loading' })}
     </div>
     {Array.from(Array(count)).map((_, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: @todo UHF-12501
+      // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list, never reordered
       <CardGhost bordered={bordered} variant={variant} key={i} />
     ))}
   </Element>

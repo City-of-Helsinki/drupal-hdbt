@@ -126,7 +126,7 @@ const FeatureFormContainer = () => {
   const currentLanguage = getCurrentLanguage(window.drupalSettings.path.currentLanguage);
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
+    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
     <form className='hdbt-search--react__form-container' role='search' aria-labelledby={headingId} onSubmit={onSubmit}>
       <h3 id={headingId}>
         {Drupal.t('Search with school details', {}, { context: 'School search: Feature form title' })}

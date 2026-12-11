@@ -10,12 +10,11 @@ const SearchContainer = () => {
   const [params, setParams] = useAtom(paramsAtom);
   const initialParams = useInitialParams({ address: '' });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: @todo UHF-12501
   useEffect(() => {
     if (initialParams) {
       setParams(initialParams);
     }
-  }, []);
+  }, [initialParams, setParams]);
 
   return (
     <Suspense fallback={<GhostList count={1} />}>

@@ -20,13 +20,8 @@ const useInitialQuery = () => {
     [IndexFields.FIELD_NEWS_GROUPS]: 'news_group',
   };
 
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const queries: any[] = [];
-
   // Aggregations for field options
-  Object.keys(aggMap).forEach((key) => {
-    queries.push(getAggQuery(key, aggMap[key]));
-  });
+  const queries = Object.keys(aggMap).map((key) => getAggQuery(key, aggMap[key]));
 
   const ndjsonHeader = '{}';
   let body = '';

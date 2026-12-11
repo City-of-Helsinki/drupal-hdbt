@@ -1,7 +1,6 @@
 import { Button, ButtonVariant } from 'hds-react';
 import { useAtomValue, useSetAtom } from 'jotai';
-import type { SyntheticEvent } from 'react';
-import { useEffect } from 'react';
+import { type SyntheticEvent, useEffect, useMemo } from 'react';
 import Filter from '../components/Filter';
 import { SearchInput } from '../components/SearchInput';
 import IndexFields from '../enum/IndexFields';
@@ -16,8 +15,6 @@ import {
 } from '../store';
 import type AggregationItem from '../types/AggregationItem';
 import SelectionsContainer from './SelectionsContainer';
-
-type OptionType = { label: string; value: string };
 
 const parseAggData = (data: AggregationItem[]) => {
   if (!data.length) {
@@ -40,42 +37,23 @@ const FormContainer = () => {
   const initialQuery = useInitialQuery();
   const { data, isLoading, isValidating } = useIndexQuery({ query: initialQuery, multi: true, key: 'initialdata' });
 
-  let topicOptions: OptionType[] = [];
-  let neighbourhoodOptions: OptionType[] = [];
-  let groupOptions: OptionType[] = [];
+  const { topicOptions, neighbourhoodOptions, groupOptions } = useMemo(() => {
+    const [topicData, neighbourhoodData, groupData] = data?.responses ?? [];
 
-  if (data?.responses) {
-    const [topicData, neighbourhoodData, groupData] = data.responses;
+    return {
+      topicOptions: parseAggData(topicData?.aggregations?.[IndexFields.FIELD_NEWS_ITEM_TAGS]?.buckets || []),
+      neighbourhoodOptions: parseAggData(
+        neighbourhoodData?.aggregations?.[IndexFields.FIELD_NEWS_NEIGHBOURHOODS]?.buckets || [],
+      ),
+      groupOptions: parseAggData(groupData?.aggregations?.[IndexFields.FIELD_NEWS_GROUPS]?.buckets || []),
+    };
+  }, [data]);
 
-    [
-      topicData?.aggregations?.[IndexFields.FIELD_NEWS_ITEM_TAGS]?.buckets || [],
-      neighbourhoodData?.aggregations?.[IndexFields.FIELD_NEWS_NEIGHBOURHOODS]?.buckets || [],
-      groupData?.aggregations?.[IndexFields.FIELD_NEWS_GROUPS]?.buckets || [],
-    ].forEach((sourceData, index) => {
-      const parsedData = parseAggData(sourceData);
-
-      switch (index) {
-        case 0:
-          topicOptions = parsedData;
-          break;
-        case 1:
-          neighbourhoodOptions = parsedData;
-          break;
-        case 2:
-          groupOptions = parsedData;
-          break;
-        default:
-          break;
-      }
-    });
-  }
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: derived option arrays change reference each render — using `data` alone prevents an infinite update loop
   useEffect(() => {
     setTopicOptions(topicOptions);
     setNeighbourhoodOptions(neighbourhoodOptions);
     setGroupOptions(groupOptions);
-  }, [data]);
+  }, [topicOptions, neighbourhoodOptions, groupOptions, setTopicOptions, setNeighbourhoodOptions, setGroupOptions]);
 
   const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -88,7 +66,7 @@ const FormContainer = () => {
   const groupLabel = Drupal.t('Target groups', {}, { context: 'News archive groups label' });
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
+    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
     <form
       className='hdbt-search--react__form-container'
       role='search'

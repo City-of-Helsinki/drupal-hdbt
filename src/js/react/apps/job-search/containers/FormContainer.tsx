@@ -41,7 +41,7 @@ const FormContainer = () => {
   const showCheckboxes = checkBoxKeys.some((key) => employmentSearchIdMap.get(key));
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
+    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
     <form
       ref={formRef}
       className='job-search-form'

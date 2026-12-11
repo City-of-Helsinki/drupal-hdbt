@@ -1,3 +1,4 @@
+import type { estypes } from '@elastic/elasticsearch';
 import type BooleanQuery from '@/types/BooleanQuery';
 import AppSettings from '../enum/AppSettings';
 
@@ -34,11 +35,10 @@ const getQueryString = (ids: number[] | null, coordinates: number[] | null, page
     ];
   }
 
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  let sort: any = [{ 'name.keyword': 'asc' }];
+  let sort: estypes.SortCombinations[] = [{ 'name.keyword': 'asc' }];
 
   if (coordinates?.length) {
-    sort = [{ _score: 'desc' }, ...sort];
+    sort = [{ _score: { order: 'desc' } }, ...sort];
   }
 
   return JSON.stringify({

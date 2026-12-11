@@ -1,3 +1,5 @@
+import type { estypes } from '@elastic/elasticsearch';
+
 type TermQuery = {
   wildcard?: { [key: string]: { value: string; boost: number } };
   term?: { [key: string]: { value: string; boost?: number } };
@@ -12,7 +14,7 @@ type BooleanQuery = {
     query: {
       bool: {
         should: contentTypeQuery[];
-        filter: { term: { search_api_language: 'fi' | 'en' | 'sv' }; terms: { content_type: string[] } }[];
+        filter: estypes.QueryDslQueryContainer[];
       };
     };
     functions: [{ filter: { term: { content_type: string } }; weight: number }];
