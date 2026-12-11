@@ -37,23 +37,19 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  * Retrieve possible theme color palette override.
  */
 function hdbt_get_theme_color_override(): string|FALSE {
-  $color = &drupal_static(__FUNCTION__);
-
-  if (!isset($color)) {
-    $color = FALSE;
-    if (Drupal::moduleHandler()->moduleExists('hdbt_admin_tools')) {
-      $page_entity = hdbt_admin_tools_get_page_entity();
-      if (
-        !empty($page_entity) &&
-        $page_entity instanceof ContentEntityInterface &&
-        $page_entity->hasField('color_palette') &&
-        !empty($page_entity->color_palette->value)
-      ) {
-        $color = $page_entity->color_palette->value;
-      }
-    }
+  if (!Drupal::moduleHandler()->moduleExists('hdbt_admin_tools')) {
+    return FALSE;
   }
-  return $color;
+  $page_entity = hdbt_admin_tools_get_page_entity();
+  if (
+    !empty($page_entity) &&
+    $page_entity instanceof ContentEntityInterface &&
+    $page_entity->hasField('color_palette') &&
+    !empty($page_entity->color_palette->value)
+  ) {
+    return $page_entity->color_palette->value;
+  }
+  return FALSE;
 }
 
 /**
