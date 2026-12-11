@@ -37,23 +37,19 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  * Retrieve possible theme color palette override.
  */
 function hdbt_get_theme_color_override(): string|FALSE {
-  $color = &drupal_static(__FUNCTION__);
-
-  if (!isset($color)) {
-    $color = FALSE;
-    if (Drupal::moduleHandler()->moduleExists('hdbt_admin_tools')) {
-      $page_entity = hdbt_admin_tools_get_page_entity();
-      if (
-        !empty($page_entity) &&
-        $page_entity instanceof ContentEntityInterface &&
-        $page_entity->hasField('color_palette') &&
-        !empty($page_entity->color_palette->value)
-      ) {
-        $color = $page_entity->color_palette->value;
-      }
-    }
+  if (!Drupal::moduleHandler()->moduleExists('hdbt_admin_tools')) {
+    return FALSE;
   }
-  return $color;
+  $page_entity = hdbt_admin_tools_get_page_entity();
+  if (
+    !empty($page_entity) &&
+    $page_entity instanceof ContentEntityInterface &&
+    $page_entity->hasField('color_palette') &&
+    !empty($page_entity->color_palette->value)
+  ) {
+    return $page_entity->color_palette->value;
+  }
+  return FALSE;
 }
 
 /**
@@ -80,6 +76,24 @@ function hdbt_csp_policy_alter(Csp $policy): void {
   ];
   $policy->fallbackAwareAppendIfEnabled('connect-src', $matomo_urls);
   $policy->fallbackAwareAppendIfEnabled('script-src', $matomo_urls);
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * @phpstan-param array<string, array<string, mixed>> $libraries
+ */
+function hdbt_library_info_alter(array &$libraries, string $extension): void {
+  // Matomo reads the consent status from Drupal.cookieConsent, so it must load
+  // after the cookie banner. The dependency is added here, because a library
+  // can't depend on a library of a module that isn't installed.
+  if (
+    $extension === 'hdbt' &&
+    isset($libraries['matomo']) &&
+    Drupal::moduleHandler()->moduleExists('hdbt_cookie_banner')
+  ) {
+    $libraries['matomo']['dependencies'][] = 'hdbt_cookie_banner/hdbt_cookie_banner';
+  }
 }
 
 /**
