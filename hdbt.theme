@@ -80,6 +80,8 @@ function hdbt_csp_policy_alter(Csp $policy): void {
 
 /**
  * Implements hook_library_info_alter().
+ *
+ * @phpstan-param array<string, array<string, mixed>> $libraries
  */
 function hdbt_library_info_alter(array &$libraries, string $extension): void {
   // Matomo reads the consent status from Drupal.cookieConsent, so it must load
