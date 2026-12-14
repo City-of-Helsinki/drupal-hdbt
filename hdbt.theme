@@ -959,32 +959,27 @@ function hdbt_preprocess_paragraph__liftup_with_image(&$variables) {
  */
 function hdbt_preprocess_paragraph__contact_search(array &$variables): void {
   $paragraph = $variables['paragraph'];
-  $paragraph_type = $paragraph->getType();
+  $langcode = $variables['language']->getId();
+  $variables['help_text_link_url'] = Url::fromUri(GlobalUrl::AiRegister->url($langcode));
+  $search_params = ['bundles' => 'contacts'];
 
-  // Check if the paragraph is a type of contact search.
-  if ($paragraph_type == 'contact_search') {
-    $langcode = $variables['language']->getId();
-    $variables['help_text_link_url'] = Url::fromUri(GlobalUrl::AiRegister->url($langcode));
-    $search_params = ['bundles' => 'contacts'];
+  $variables['helfi_search_form_url'] = _hdbt_resolve_ai_search_form_url($langcode, $search_params);
+  $variables['helfi_search_form_params'] = $search_params;
 
-    $variables['helfi_search_form_url'] = _hdbt_resolve_ai_search_form_url($langcode, $search_params);
-    $variables['helfi_search_form_params'] = $search_params;
+  // Make the search landmark label and element IDs unique when the page
+  // has more than one contact search block.
+  [$position, $total] = _hdbt_get_paragraph_position($paragraph);
+  $variables['contact_search_id'] = $position > 1 ? 'contact-search-' . $position : 'contact-search';
+  $variables['contact_search_aria_label'] = $total > 1
+    ? t('Search for contact information @number', ['@number' => $position], ['context' => 'Contact search block'])
+    : t('Search for contact information', [], ['context' => 'Contact search block']);
 
-    // Make the search landmark label and element IDs unique when the page
-    // has more than one contact search block.
-    [$position, $total] = _hdbt_get_paragraph_position($paragraph);
-    $variables['contact_search_id'] = $position > 1 ? 'contact-search-' . $position : 'contact-search';
-    $variables['contact_search_aria_label'] = $total > 1
-      ? t('Search for contact information @number', ['@number' => $position], ['context' => 'Contact search block'])
-      : t('Search for contact information', [], ['context' => 'Contact search block']);
-
-    // The position depends on the parent, so re-render when it changes.
-    if ($parent = $paragraph->getParentEntity()) {
-      $variables['#cache']['tags'] = Cache::mergeTags(
-        $variables['#cache']['tags'] ?? [],
-        $parent->getCacheTags(),
-      );
-    }
+  // The position depends on the parent, so re-render when it changes.
+  if ($parent = $paragraph->getParentEntity()) {
+    $variables['#cache']['tags'] = Cache::mergeTags(
+      $variables['#cache']['tags'] ?? [],
+      $parent->getCacheTags(),
+    );
   }
 }
 
