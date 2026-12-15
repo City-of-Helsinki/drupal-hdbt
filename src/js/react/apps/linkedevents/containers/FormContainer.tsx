@@ -105,13 +105,7 @@ function FormContainer() {
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
-    <form
-      ref={formRef}
-      className='hdbt-search--react__form-container'
-      role='search'
-      onSubmit={handleSubmit}
-      onKeyDown={handleKeyDown}
+    <search
       {...(!hideHeading && heading
         ? { 'aria-labelledby': headingId }
         : {
@@ -119,78 +113,85 @@ function FormContainer() {
               heading || Drupal.t('Search for an event', {}, { context: 'Helsinki near you events search' }),
           })}
     >
-      {!hideHeading && (
-        <HeadingTag id={headingId} className='event-list__filter-title'>
-          {heading}
-        </HeadingTag>
-      )}
-      <div className='event-form__filters-container'>
-        {showSearchBar && <SearchBar />}
-        {useLocationSearch && (
-          <AddressSearch
-            hideSearchButton
-            id={addressId}
-            onChange={(value: string) => updateAddress(value)}
-            onSubmit={(value: string) => handleAddressSubmit(value, updateAddress)}
-            texts={{
-              label: Drupal.t('Address', {}, { context: 'React search: location label' }),
-              language: window.drupalSettings?.path?.currentLanguage || 'fi',
-              searchPlaceholder: Drupal.t(
-                'For example, Kotikatu 1',
+      <form
+        ref={formRef}
+        className='hdbt-search--react__form-container'
+        onSubmit={handleSubmit}
+        onKeyDown={handleKeyDown}
+      >
+        {!hideHeading && (
+          <HeadingTag id={headingId} className='event-list__filter-title'>
+            {heading}
+          </HeadingTag>
+        )}
+        <div className='event-form__filters-container'>
+          {showSearchBar && <SearchBar />}
+          {useLocationSearch && (
+            <AddressSearch
+              hideSearchButton
+              id={addressId}
+              onChange={(value: string) => updateAddress(value)}
+              onSubmit={(value: string) => handleAddressSubmit(value, updateAddress)}
+              texts={{
+                label: Drupal.t('Address', {}, { context: 'React search: location label' }),
+                language: window.drupalSettings?.path?.currentLanguage || 'fi',
+                searchPlaceholder: Drupal.t(
+                  'For example, Kotikatu 1',
+                  {},
+                  { context: 'Helsinki near you events search' },
+                ),
+              }}
+              value={address || ''}
+              visibleSuggestions={5}
+              error={errors.invalidAddress}
+              errorTitle={Drupal.t(
+                'No results found for this street address',
                 {},
-                { context: 'Helsinki near you events search' },
-              ),
-            }}
-            value={address || ''}
-            visibleSuggestions={5}
-            error={errors.invalidAddress}
-            errorTitle={Drupal.t(
-              'No results found for this street address',
-              {},
-              { context: 'Address search error message' },
-            )}
-          />
-        )}
-        <div className='event-form__filter-section-container'>
-          {showTopicsFilter && <TopicsFilter />}
-          {useFullTopicsFilter && <FullTopicsFilter />}
-          {useTargetGroupFilter && <TargetGroupFilter />}
-          {showLocation && (useFullLocationFilter ? <FullLocationFilter /> : <LocationFilter />)}
-          {showTimeFilter && <DateSelect />}
-          {showLanguageFilter && <LanguageFilter />}
+                { context: 'Address search error message' },
+              )}
+            />
+          )}
+          <div className='event-form__filter-section-container'>
+            {showTopicsFilter && <TopicsFilter />}
+            {useFullTopicsFilter && <FullTopicsFilter />}
+            {useTargetGroupFilter && <TargetGroupFilter />}
+            {showLocation && (useFullLocationFilter ? <FullLocationFilter /> : <LocationFilter />)}
+            {showTimeFilter && <DateSelect />}
+            {showLanguageFilter && <LanguageFilter />}
+          </div>
+          {eventListType === 'events_and_hobbies' && (
+            <div className='hdbt-search--react__checkbox-filter-container'>
+              <fieldset className='hdbt-search--react__fieldset'>
+                <legend className='hdbt-search--react__legend'>
+                  {Drupal.t('Type', {}, { context: 'Event search: type filter label' })}
+                </legend>
+                <EventTypeFilter />
+              </fieldset>
+            </div>
+          )}
+          {(showFreeFilter || showRemoteFilter) && (
+            <div className='hdbt-search--react__checkbox-filter-container'>
+              <fieldset className='hdbt-search--react__fieldset'>
+                {bothCheckboxes && <legend className='hdbt-search--react__legend'>{showOnlyLabel}</legend>}
+                {showRemoteFilter && (
+                  <CheckboxFilter
+                    id={remoteToggleId}
+                    label={remoteLabel}
+                    atom={remoteFilterAtom}
+                    valueKey={ApiKeys.REMOTE}
+                  />
+                )}
+                {showFreeFilter && (
+                  <CheckboxFilter id={freeToggleId} label={freeLabel} atom={freeFilterAtom} valueKey={ApiKeys.FREE} />
+                )}
+              </fieldset>
+            </div>
+          )}
+          <SubmitButton disabled={errors.invalidEndDate || errors.invalidStartDate} />
+          <SelectionsContainer />
         </div>
-        {eventListType === 'events_and_hobbies' && (
-          <div className='hdbt-search--react__checkbox-filter-container'>
-            <fieldset className='hdbt-search--react__fieldset'>
-              <legend className='hdbt-search--react__legend'>
-                {Drupal.t('Type', {}, { context: 'Event search: type filter label' })}
-              </legend>
-              <EventTypeFilter />
-            </fieldset>
-          </div>
-        )}
-        {(showFreeFilter || showRemoteFilter) && (
-          <div className='hdbt-search--react__checkbox-filter-container'>
-            <fieldset className='hdbt-search--react__fieldset'>
-              {bothCheckboxes && <legend className='hdbt-search--react__legend'>{showOnlyLabel}</legend>}
-              {showRemoteFilter && (
-                <CheckboxFilter
-                  id={remoteToggleId}
-                  label={remoteLabel}
-                  atom={remoteFilterAtom}
-                  valueKey={ApiKeys.REMOTE}
-                />
-              )}
-              {showFreeFilter && (
-                <CheckboxFilter id={freeToggleId} label={freeLabel} atom={freeFilterAtom} valueKey={ApiKeys.FREE} />
-              )}
-            </fieldset>
-          </div>
-        )}
-        <SubmitButton disabled={errors.invalidEndDate || errors.invalidStartDate} />
-        <SelectionsContainer />
-      </div>
-    </form>
+      </form>
+    </search>
   );
 }
 

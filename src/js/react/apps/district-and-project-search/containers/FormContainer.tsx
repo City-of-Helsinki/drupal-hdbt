@@ -118,161 +118,161 @@ const FormContainer = () => {
   const currentLanguage = getCurrentLanguage(window.drupalSettings.path.currentLanguage);
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
-    <form
-      onSubmit={handleSubmit}
-      role='search'
-      aria-label={Drupal.t('Plans and building projects', {}, { context: 'Search landmark name' })}
-    >
-      <div className='district-project-search-form__filters-container'>
-        <div className='district-project-search-form__filters'>
-          <TextInput
-            id='district-or-project-name'
-            label={Drupal.t(
-              'Name of residential area or project',
-              {},
-              { context: 'District and project search form label' },
-            )}
-            onChange={handleTitleChange}
-            placeholder={Drupal.t('For example, Pasila', {}, { context: 'District and project search form label' })}
-            type='search'
-            value={title}
-            clearButtonAriaLabel={Drupal.t('Clear', {}, { context: 'React search' })}
-            style={defaultTextInputStyle}
-          />
-          <Select
-            clearable
-            icon={<IconLocation />}
-            id={SearchComponents.DISTRICTS}
-            multiSelect
-            noTags
-            onChange={(selectedOptions) => {
-              setDistrictFilter(selectedOptions);
-            }}
-            options={districtOptions}
-            texts={{
-              clearButtonAriaLabel_one: Drupal.t(
-                'Clear @label selection',
-                { '@label': residentialAreaLabel },
-                { context: 'React search clear selection label' },
-              ),
-              clearButtonAriaLabel_multiple: Drupal.t(
-                'Clear @label selection',
-                { '@label': residentialAreaLabel },
-                { context: 'React search clear selection label' },
-              ),
-              label: residentialAreaLabel,
-              language: currentLanguage,
-              placeholder: Drupal.t('All areas', {}, { context: 'District and project search form label' }),
-            }}
-            theme={defaultMultiSelectTheme}
-            value={districtSelection}
-          />
-        </div>
-        <Accordion
-          className='district-project-search-form__additional-filters'
-          heading={Drupal.t('Refine the project search', {}, { context: 'District and project search' })}
-          headingLevel={3}
-          initiallyOpen={accordionInitiallyOpen}
-          language={window.drupalSettings.path.currentLanguage || 'fi'}
-          size={AccordionSize.Small}
-          theme={{ '--header-font-size': 'var(--fontsize-heading-xxs)', '--header-line-height': 'var(--lineheight-s)' }}
-        >
+    <search aria-label={Drupal.t('Plans and building projects', {}, { context: 'Search landmark name' })}>
+      <form onSubmit={handleSubmit}>
+        <div className='district-project-search-form__filters-container'>
           <div className='district-project-search-form__filters'>
-            <Select
-              id={SearchComponents.THEME}
-              clearable
-              multiSelect
-              noTags
-              onChange={(selectedOptions) => {
-                setThemeFilter(selectedOptions);
-              }}
-              options={themeOptions}
-              texts={{
-                clearButtonAriaLabel_one: Drupal.t(
-                  'Clear @label selection',
-                  { '@label': projectThemeLabel },
-                  { context: 'React search clear selection label' },
-                ),
-                clearButtonAriaLabel_multiple: Drupal.t(
-                  'Clear @label selection',
-                  { '@label': projectThemeLabel },
-                  { context: 'React search clear selection label' },
-                ),
-                label: projectThemeLabel,
-                language: currentLanguage,
-                placeholder: Drupal.t('All themes', {}, { context: 'District and project search form label' }),
-              }}
-              theme={defaultMultiSelectTheme}
-              value={themeSelection}
+            <TextInput
+              id='district-or-project-name'
+              label={Drupal.t(
+                'Name of residential area or project',
+                {},
+                { context: 'District and project search form label' },
+              )}
+              onChange={handleTitleChange}
+              placeholder={Drupal.t('For example, Pasila', {}, { context: 'District and project search form label' })}
+              type='search'
+              value={title}
+              clearButtonAriaLabel={Drupal.t('Clear', {}, { context: 'React search' })}
+              style={defaultTextInputStyle}
             />
             <Select
-              id={SearchComponents.PHASE}
               clearable
+              icon={<IconLocation />}
+              id={SearchComponents.DISTRICTS}
               multiSelect
               noTags
               onChange={(selectedOptions) => {
-                setPhaseFilter(selectedOptions);
+                setDistrictFilter(selectedOptions);
               }}
-              options={phaseOptions}
+              options={districtOptions}
               texts={{
                 clearButtonAriaLabel_one: Drupal.t(
                   'Clear @label selection',
-                  { '@label': projectStageLabel },
+                  { '@label': residentialAreaLabel },
                   { context: 'React search clear selection label' },
                 ),
                 clearButtonAriaLabel_multiple: Drupal.t(
                   'Clear @label selection',
-                  { '@label': projectStageLabel },
+                  { '@label': residentialAreaLabel },
                   { context: 'React search clear selection label' },
                 ),
-                label: projectStageLabel,
+                label: residentialAreaLabel,
                 language: currentLanguage,
-                placeholder: Drupal.t('All stages', {}, { context: 'District and project search form label' }),
+                placeholder: Drupal.t('All areas', {}, { context: 'District and project search form label' }),
               }}
               theme={defaultMultiSelectTheme}
-              value={phaseSelection}
-            />
-            <Select
-              id={SearchComponents.TYPE}
-              clearable
-              multiSelect
-              noTags
-              onChange={(selectedOptions) => {
-                setTypeFilter(selectedOptions);
-              }}
-              options={typeOptions}
-              texts={{
-                clearButtonAriaLabel_one: Drupal.t(
-                  'Clear @label selection',
-                  { '@label': projectTypeLabel },
-                  { context: 'React search clear selection label' },
-                ),
-                clearButtonAriaLabel_multiple: Drupal.t(
-                  'Clear @label selection',
-                  { '@label': projectTypeLabel },
-                  { context: 'React search clear selection label' },
-                ),
-                label: projectTypeLabel,
-                language: currentLanguage,
-                placeholder: Drupal.t('All types', {}, { context: 'District and project search form label' }),
-              }}
-              theme={defaultMultiSelectTheme}
-              value={typeSelection}
+              value={districtSelection}
             />
           </div>
-        </Accordion>
-        <div className='district-project-search-form__submit'>
-          <Button
-            className='hdbt-search--react__submit-button district-project-search-form__submit-button'
-            type='submit'
+          <Accordion
+            className='district-project-search-form__additional-filters'
+            heading={Drupal.t('Refine the project search', {}, { context: 'District and project search' })}
+            headingLevel={3}
+            initiallyOpen={accordionInitiallyOpen}
+            language={window.drupalSettings.path.currentLanguage || 'fi'}
+            size={AccordionSize.Small}
+            theme={{
+              '--header-font-size': 'var(--fontsize-heading-xxs)',
+              '--header-line-height': 'var(--lineheight-s)',
+            }}
           >
-            {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
-          </Button>
+            <div className='district-project-search-form__filters'>
+              <Select
+                id={SearchComponents.THEME}
+                clearable
+                multiSelect
+                noTags
+                onChange={(selectedOptions) => {
+                  setThemeFilter(selectedOptions);
+                }}
+                options={themeOptions}
+                texts={{
+                  clearButtonAriaLabel_one: Drupal.t(
+                    'Clear @label selection',
+                    { '@label': projectThemeLabel },
+                    { context: 'React search clear selection label' },
+                  ),
+                  clearButtonAriaLabel_multiple: Drupal.t(
+                    'Clear @label selection',
+                    { '@label': projectThemeLabel },
+                    { context: 'React search clear selection label' },
+                  ),
+                  label: projectThemeLabel,
+                  language: currentLanguage,
+                  placeholder: Drupal.t('All themes', {}, { context: 'District and project search form label' }),
+                }}
+                theme={defaultMultiSelectTheme}
+                value={themeSelection}
+              />
+              <Select
+                id={SearchComponents.PHASE}
+                clearable
+                multiSelect
+                noTags
+                onChange={(selectedOptions) => {
+                  setPhaseFilter(selectedOptions);
+                }}
+                options={phaseOptions}
+                texts={{
+                  clearButtonAriaLabel_one: Drupal.t(
+                    'Clear @label selection',
+                    { '@label': projectStageLabel },
+                    { context: 'React search clear selection label' },
+                  ),
+                  clearButtonAriaLabel_multiple: Drupal.t(
+                    'Clear @label selection',
+                    { '@label': projectStageLabel },
+                    { context: 'React search clear selection label' },
+                  ),
+                  label: projectStageLabel,
+                  language: currentLanguage,
+                  placeholder: Drupal.t('All stages', {}, { context: 'District and project search form label' }),
+                }}
+                theme={defaultMultiSelectTheme}
+                value={phaseSelection}
+              />
+              <Select
+                id={SearchComponents.TYPE}
+                clearable
+                multiSelect
+                noTags
+                onChange={(selectedOptions) => {
+                  setTypeFilter(selectedOptions);
+                }}
+                options={typeOptions}
+                texts={{
+                  clearButtonAriaLabel_one: Drupal.t(
+                    'Clear @label selection',
+                    { '@label': projectTypeLabel },
+                    { context: 'React search clear selection label' },
+                  ),
+                  clearButtonAriaLabel_multiple: Drupal.t(
+                    'Clear @label selection',
+                    { '@label': projectTypeLabel },
+                    { context: 'React search clear selection label' },
+                  ),
+                  label: projectTypeLabel,
+                  language: currentLanguage,
+                  placeholder: Drupal.t('All types', {}, { context: 'District and project search form label' }),
+                }}
+                theme={defaultMultiSelectTheme}
+                value={typeSelection}
+              />
+            </div>
+          </Accordion>
+          <div className='district-project-search-form__submit'>
+            <Button
+              className='hdbt-search--react__submit-button district-project-search-form__submit-button'
+              type='submit'
+            >
+              {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
+            </Button>
+          </div>
+          <SelectionsContainer />
         </div>
-        <SelectionsContainer />
-      </div>
-    </form>
+      </form>
+    </search>
   );
 };
 

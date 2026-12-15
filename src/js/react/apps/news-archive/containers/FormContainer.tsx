@@ -66,52 +66,48 @@ const FormContainer = () => {
   const groupLabel = Drupal.t('Target groups', {}, { context: 'News archive groups label' });
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
-    <form
-      className='hdbt-search--react__form-container'
-      role='search'
-      aria-label={Drupal.t('News archive', {}, { context: 'Search landmark name' })}
-      onSubmit={onSubmit}
-    >
-      <SearchInput />
-      <div className='hdbt-search--react__dropdown-filters'>
-        {topicOptions && (
-          <Filter
-            label={topicLabel}
-            options={topicOptions}
-            placeholder={Drupal.t('All topics', {}, { context: 'News archive topics placeholder' })}
-            stateKey='topic'
-          />
-        )}
-        {neighbourhoodOptions && (
-          <Filter
-            label={neighbourhoodLabel}
-            options={neighbourhoodOptions}
-            placeholder={Drupal.t('All city districts', {}, { context: 'News archive neighbourhoods placeholder' })}
-            stateKey='neighbourhoods'
-          />
-        )}
-        {groupOptions && (
-          <Filter
-            label={groupLabel}
-            options={groupOptions}
-            placeholder={Drupal.t('All target groups', {}, { context: 'News archive groups placeholder' })}
-            stateKey='groups'
-          />
-        )}
-      </div>
-      <div className='hdbt-search--react__submit'>
-        <Button
-          className='hdbt-search--react__submit-button'
-          disabled={loading}
-          type='submit'
-          variant={ButtonVariant.Primary}
-        >
-          {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
-        </Button>
-      </div>
-      <SelectionsContainer groups={groupOptions} neighbourhoods={neighbourhoodOptions} topic={topicOptions} />
-    </form>
+    <search aria-label={Drupal.t('News archive', {}, { context: 'Search landmark name' })}>
+      <form className='hdbt-search--react__form-container' onSubmit={onSubmit}>
+        <SearchInput />
+        <div className='hdbt-search--react__dropdown-filters'>
+          {topicOptions && (
+            <Filter
+              label={topicLabel}
+              options={topicOptions}
+              placeholder={Drupal.t('All topics', {}, { context: 'News archive topics placeholder' })}
+              stateKey='topic'
+            />
+          )}
+          {neighbourhoodOptions && (
+            <Filter
+              label={neighbourhoodLabel}
+              options={neighbourhoodOptions}
+              placeholder={Drupal.t('All city districts', {}, { context: 'News archive neighbourhoods placeholder' })}
+              stateKey='neighbourhoods'
+            />
+          )}
+          {groupOptions && (
+            <Filter
+              label={groupLabel}
+              options={groupOptions}
+              placeholder={Drupal.t('All target groups', {}, { context: 'News archive groups placeholder' })}
+              stateKey='groups'
+            />
+          )}
+        </div>
+        <div className='hdbt-search--react__submit'>
+          <Button
+            className='hdbt-search--react__submit-button'
+            disabled={loading}
+            type='submit'
+            variant={ButtonVariant.Primary}
+          >
+            {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
+          </Button>
+        </div>
+        <SelectionsContainer groups={groupOptions} neighbourhoods={neighbourhoodOptions} topic={topicOptions} />
+      </form>
+    </search>
   );
 };
 
