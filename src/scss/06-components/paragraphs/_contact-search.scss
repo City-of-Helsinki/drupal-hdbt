@@ -2,6 +2,10 @@
   .banner {
     background-color: $color-fog-light; // Fixed background color for this paragraph.
 
+    a {
+      color: var(--color-black-90); // Fixed text color for this paragraph.
+    }
+
     .banner__title:focus {
       outline-color: var(--color-black-90); // Fixed text color for this paragraph.
     }
