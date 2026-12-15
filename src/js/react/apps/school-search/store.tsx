@@ -176,3 +176,17 @@ export const updateParamsAtom = atom(null, (_get, set, params: SearchParams) => 
 export const keywordAtom = atom<string | undefined>('');
 
 export const addressErrorAtom = atom<boolean>(false);
+
+// Reset both the search results and all form state (e.g. when switching search mode).
+export const resetSearchAtom = atom(null, (_get, set) => {
+  set(paramsAtom, {});
+  set(stagedParamsAtom, {});
+  set(keywordAtom, '');
+  set(addressErrorAtom, false);
+  set(a1SelectionAtom, []);
+  set(a2SelectionAtom, []);
+  set(b1SelectionAtom, []);
+  set(b2SelectionAtom, []);
+  set(weightedEducationSelectionAtom, []);
+  set(bilingualEducationSelectionAtom, []);
+});
