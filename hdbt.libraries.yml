@@ -263,7 +263,6 @@ matomo:
   version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
     dist/js/matomo.min.js: {
-      weight: -10,
       minified: true
     }
   dependencies:
@@ -379,6 +378,19 @@ search-helper:
     dist/js/searchHelper.min.js: {
       minified: true
     }
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+
+contact-search-block-form-validation:
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  js:
+    dist/js/contactSearchBlockFormValidation.min.js: {
+      minified: true
+    }
+  dependencies:
+    - core/drupal
+    - core/once
 
 search-suggestions:
   version: HELFI_DEPLOYMENT_IDENTIFIER

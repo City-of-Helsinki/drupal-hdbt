@@ -1,0 +1,18 @@
+.component--banner--contact-search {
+  .banner {
+    background-color: $color-fog-light; // Fixed background color for this paragraph.
+
+    .banner__title:focus {
+      outline-color: var(--color-black-90); // Fixed text color for this paragraph.
+    }
+
+    .helfi-search__form {
+      margin-block-start: $spacing;
+      max-width: 588px; // As in designs.
+    }
+  } 
+
+  .component__container {
+    color: var(--color-black-90); // Fixed text color for this paragraph.
+  }
+}
