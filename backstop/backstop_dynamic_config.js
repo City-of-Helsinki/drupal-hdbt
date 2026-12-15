@@ -401,6 +401,13 @@ function getConfig(hostname, protocol, type) {
           selectorExpansion: expandComponents,
         },
         {
+          label: 'DC: Contact search',
+          url: `${protocol}://${hostname}/en/dc-components/dc-contact-search`,
+          removeSelectors: removeDefault,
+          selectors: ['.component--banner--contact-search'],
+          selectorExpansion: expandComponents,
+        },
+        {
           label: 'DC: Content cards',
           url: `${protocol}://${hostname}/en/dc-components/dc-content-cards`,
           removeSelectors: removeDefault,

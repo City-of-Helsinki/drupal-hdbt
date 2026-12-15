@@ -2244,3 +2244,31 @@ msgstr "Harrastukset"
 msgctxt "Pagination aria-label context"
 msgid "Events and hobbies"
 msgstr "Tapahtumat ja harrastukset"
+
+msgctxt "Contact search block"
+msgid "Search for contact information"
+msgstr "Etsi yhteystietoja"
+
+msgctxt "Contact search block"
+msgid "Search for contact information @number"
+msgstr "Etsi yhteystietoja @number"
+
+msgctxt "Contact search block"
+msgid "You can search for the contact information of persons or entities by name. Search results will open on the site&lsquo;s search page."
+msgstr "Voit etsiä henkilöiden tai yksiköiden yhteystietoja nimen mukaan. Hakutulokset avautuvat sivuston hakusivulla."
+
+msgctxt "Contact search block"
+msgid "Name of the person or entity"
+msgstr "Henkilön tai yksikön nimi"
+
+msgctxt "Contact search block"
+msgid "Name of the person or entity is required."
+msgstr "Henkilön tai yksikön nimi on pakollinen."
+
+msgctxt "Contact search block, no javascript"
+msgid "Contact search"
+msgstr "Yhteystietohaku"
+
+msgctxt "Contact search block, no javascript"
+msgid "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."
+msgstr "käyttää JavaScriptiä. Selaimesi ei tue JavaScriptiä tai se on pois käytöstä. Tarkista selaimesi asetukset ja yritä uudelleen."
