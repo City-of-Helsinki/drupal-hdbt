@@ -587,6 +587,23 @@ function hdbt_preprocess_menu(&$variables): void {
 }
 
 /**
+ * Implements hook_preprocess_HOOK().
+ *
+ * @phpstan-param array<string, mixed> $variables
+ */
+function hdbt_preprocess_menu__external_menu__fallback(array &$variables): void {
+  // Without JS, the back link loads the parent page. Open the fallback menu
+  // there as well, the same way helfi_navigation does for the next_url links.
+  if (
+    isset($variables['menu_link_back']['url']) &&
+    $variables['menu_link_back']['url'] instanceof Url
+  ) {
+    $variables['menu_link_back']['url'] = clone $variables['menu_link_back']['url'];
+    $variables['menu_link_back']['url']->setOption('fragment', 'menu');
+  }
+}
+
+/**
  * Iterate through menu items and apply custom attributes to each item.
  *
  * @param array $item

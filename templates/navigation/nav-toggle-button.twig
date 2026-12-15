@@ -18,6 +18,13 @@
 {% set button_classes = ['nav-toggle__button', js_target]|merge(button_modified is iterable ? button_modified : [button_modified]) %}
 
 <div {{ create_attribute({'class': wrapper_classes}) }}>
+  {% if anchor_target %}
+    {# Fallback toggle that works without JavaScript using :target. #}
+    <div class="nav-toggle__anchor">
+      <a href="#" class="nav-toggle__label {{ label_modified }} nav-toggle__label--close">{{ menu_label }}</a>
+      <a href="{{ anchor_target }}" class="nav-toggle__label {{ label_modified }} nav-toggle__label--open">{{ menu_label }}</a>
+    </div>
+  {% endif %}
   <button {{ create_attribute({'class': button_classes}) }} aria-expanded="false" aria-controls="{{ controls }}" {% if button_language %}lang="{{ button_language }}"{% endif %}>
     <span class="nav-toggle__label {{ label_modified }}">{{ menu_label }}</span>
   </button>
