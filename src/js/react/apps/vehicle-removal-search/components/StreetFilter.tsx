@@ -37,6 +37,11 @@ const useStreetSuggestions = (currentLanguage: string) => {
         body: JSON.stringify(query),
       });
 
+      // Let the select show its search error instead of an empty list.
+      if (!response.ok) {
+        throw new Error(`Street name search failed with status ${response.status}`);
+      }
+
       const data = await response.json();
       const hits = data?.hits?.hits ?? [];
 

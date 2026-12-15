@@ -1600,6 +1600,18 @@ msgid "Search alert subscription failed. Please try again."
 msgstr "Hakuvahdin tilaus epäonnistui. Voit kokeilla uudelleen."
 
 msgctxt "Search monitor"
+msgid "Subscription failed"
+msgstr "Tilaus epäonnistui"
+
+msgctxt "Search monitor"
+msgid "The search alert service is temporarily unavailable. Please try again later."
+msgstr "Hakuvahtipalvelu on tilapäisesti poissa käytöstä. Yritä myöhemmin uudelleen."
+
+msgctxt "Search monitor"
+msgid "You have tried to subscribe too many times. Please try again later."
+msgstr "Olet yrittänyt tilata liian monta kertaa. Yritä myöhemmin uudelleen."
+
+msgctxt "Search monitor"
 msgid "Notification"
 msgstr "Ilmoitus"
 

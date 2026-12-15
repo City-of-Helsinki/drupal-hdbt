@@ -95,14 +95,55 @@ describe('SearchMonitor', () => {
     await waitFor(() => expect(getByText('You are almost done subscribing to search alert')).toBeTruthy());
   });
 
-  test('shows an error message when the API rejects the subscription', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
-    const { container, getByText } = render(<Harness />);
+  const submitValidForm = async (container: HTMLElement) => {
     openDialog(container);
     await waitFor(() => expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull());
     fillEmail(container, 'user@example.com');
     agreeToTerms(container);
     submit(container);
+  };
+
+  test.each([
+    [400, 'Search alert subscription failed. Please try again.'],
+    [500, 'Search alert subscription failed. Please try again.'],
+    [429, 'You have tried to subscribe too many times. Please try again later.'],
+    [502, 'The search alert service is temporarily unavailable. Please try again later.'],
+    [503, 'The search alert service is temporarily unavailable. Please try again later.'],
+    [504, 'The search alert service is temporarily unavailable. Please try again later.'],
+  ])('shows the message for a %i response', async (status, message) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })));
+    const { container, getByText, queryByText } = render(<Harness />);
+    await submitValidForm(container);
+    await waitFor(() => expect(getByText(message)).toBeTruthy());
+    expect(getByText('Subscription failed')).toBeTruthy();
+    expect(queryByText('Please check these selections')).toBeNull();
+  });
+
+  test('shows the unavailable message when the request gets no response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const { container, getByText } = render(<Harness />);
+    await submitValidForm(container);
+    await waitFor(() =>
+      expect(getByText('The search alert service is temporarily unavailable. Please try again later.')).toBeTruthy(),
+    );
+    expect(container.querySelector('#hdbt-search__search-monitor__submit-button')?.hasAttribute('disabled')).toBe(
+      false,
+    );
+  });
+
+  test('replaces the error of an earlier submit', async () => {
+    const fetchSpy = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 500 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    const { container, getByText, queryByText } = render(<Harness />);
+    await submitValidForm(container);
+    await waitFor(() =>
+      expect(getByText('The search alert service is temporarily unavailable. Please try again later.')).toBeTruthy(),
+    );
+    submit(container);
     await waitFor(() => expect(getByText('Search alert subscription failed. Please try again.')).toBeTruthy());
+    expect(queryByText('The search alert service is temporarily unavailable. Please try again later.')).toBeNull();
   });
 });

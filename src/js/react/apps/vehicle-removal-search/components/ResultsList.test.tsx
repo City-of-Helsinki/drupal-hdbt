@@ -91,6 +91,33 @@ describe('ResultsList', () => {
     globalThis.fetch = originalFetch;
   });
 
+  test('keeps the search monitor available when the search fails', () => {
+    const settings = drupalSettings;
+    vi.stubGlobal('drupalSettings', {
+      ...settings,
+      hakuvahti: { apiUrl: '/hakuvahti/subscribe', langcode: 'en', texts: {} },
+    });
+
+    try {
+      const { container } = render(
+        <Provider store={createStore()}>
+          <ResultsList {...baseProps} data={undefined} error={new Error('Proxy failed')} />
+        </Provider>,
+      );
+
+      expect(screen.getByText('An error occurred while loading the content')).toBeTruthy();
+      expect(container.querySelector('.hdbt-search__search-monitor__button')).not.toBeNull();
+
+      // The subscribe buttons outside the app open the dialog with an event.
+      act(() => {
+        window.dispatchEvent(new CustomEvent('hdbt:search-monitor:open'));
+      });
+      expect(screen.getByRole('dialog')).toBeTruthy();
+    } finally {
+      vi.stubGlobal('drupalSettings', settings);
+    }
+  });
+
   describe('past removals', () => {
     const originalFetch = globalThis.fetch;
     const pastLabel = 'There have been vehicle removal requests in the area that match your search';

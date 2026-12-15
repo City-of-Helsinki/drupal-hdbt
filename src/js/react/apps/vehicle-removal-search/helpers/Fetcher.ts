@@ -10,5 +10,10 @@ export const getFetcher =
       body,
     });
 
+    // An error response would otherwise read as a search without results.
+    if (!response.ok) {
+      throw new Error(`Vehicle removal search failed with status ${response.status}`);
+    }
+
     return response.json();
   };
