@@ -15,7 +15,7 @@ import LocalStorageManager from './localStorageManager';
  *    added. This should be instant enough to avoid a flickering effect.
  */
 (() => {
-  const announcementContainerId = 'block-hdbt-subtheme-announcements';
+  const announcementContainerSelector = '[data-hdbt-selector="announcements"]';
   const storageManager = new LocalStorageManager('helfi-settings');
   let announcementContainerNode = null;
 
@@ -51,13 +51,21 @@ import LocalStorageManager from './localStorageManager';
   const announcementContainerAddedListener = (mutations) => {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
-        if (node.id === announcementContainerId) {
-          announcementContainerNode = node;
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          continue;
+        }
+
+        const container = node.matches(announcementContainerSelector)
+          ? node
+          : node.querySelector(announcementContainerSelector);
+
+        if (container) {
+          announcementContainerNode = container;
 
           // Register a MutationObserver to listen for when the announcement
           // items are added to the document.
           const announcementItemsObserver = new MutationObserver(announcementItemsAddedListener);
-          announcementItemsObserver.observe(node, { childList: true, subtree: false });
+          announcementItemsObserver.observe(container, { childList: true, subtree: true });
 
           // Run the callback immediately in case the children were added
           // before the observer was registered.
