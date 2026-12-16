@@ -25,7 +25,7 @@
         size="30"
         maxlength="128"
         class="hds-search-input__input"
-        data-search-suggestions
+        {% if search_suggestions is not same as(false) %}data-search-suggestions{% endif %}
         autocomplete="off"
         {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
         oninput="(function() {
