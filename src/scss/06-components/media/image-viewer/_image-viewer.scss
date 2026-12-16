@@ -8,6 +8,7 @@
 }
 
 .image-viewer__dialog {
+  --image-viewer-bar-background-color: #{rgba($color-black, 0.7)};
   --image-viewer-bar-height: #{$wcag-touch-target-size-aaa + 2 * $spacing-half};
   --image-viewer-color: #{$color-white};
   --image-viewer-button-color: #{$color-black-10};
@@ -24,6 +25,17 @@
 
   &:focus {
     outline: none;
+  }
+}
+
+.image-viewer__dialog--controls-hidden {
+  .image-viewer__bar,
+  .image-viewer__info {
+    visibility: hidden;
+  }
+
+  .image-viewer__button--show-controls {
+    display: inline-flex;
   }
 }
 
@@ -61,7 +73,7 @@
 
 .image-viewer__bar {
   align-items: center;
-  background: rgba($color-black, 0.7);
+  background: var(--image-viewer-bar-background-color);
   box-sizing: border-box;
   left: 0;
   min-height: var(--image-viewer-bar-height);
@@ -90,7 +102,7 @@
 // Show the caption above the bottom bar.
 .image-viewer__info {
   @include font('small');
-  background: rgba($color-black, 0.7);
+  background: var(--image-viewer-bar-background-color);
   bottom: var(--image-viewer-bar-height);
   box-sizing: border-box;
   left: 0;
@@ -138,6 +150,30 @@
   &[aria-disabled='true'] {
     cursor: default;
     opacity: 0.5;
+  }
+}
+
+.image-viewer__button--hide-controls {
+  justify-self: start;
+  padding: 0 $spacing-half;
+
+  &::before {
+    @include pseudo-icon('eye-crossed', $spacing-and-half, currentColor);
+  }
+}
+
+// Place the button where the hide controls button is.
+.image-viewer__button--show-controls {
+  background: var(--image-viewer-bar-background-color);
+  display: none;
+  left: $spacing-half;
+  padding: 0 $spacing-half;
+  position: absolute;
+  top: $spacing-half;
+  z-index: 1;
+
+  &::before {
+    @include pseudo-icon('eye', $spacing-and-half, currentColor);
   }
 }
 
