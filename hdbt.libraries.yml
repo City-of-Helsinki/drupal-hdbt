@@ -198,6 +198,8 @@ hyphenopoly-loader:
     }
 
 image-viewer:
+  aggregate_target:
+    css: true
   version: HELFI_DEPLOYMENT_IDENTIFIER
   css:
     theme:
