@@ -9,9 +9,12 @@
 
 .image-viewer__dialog {
   --image-viewer-bar-height: #{$wcag-touch-target-size-aaa + 2 * $spacing-half};
+  --image-viewer-color: #{$color-white};
+  --image-viewer-button-color: #{$color-black-10};
+  --image-viewer-button-color-hover: #{$color-white};
   background: $color-black;
   border: 0;
-  color: $color-white;
+  color: var(--image-viewer-color);
   height: 100%;
   max-height: none;
   max-width: none;
@@ -114,7 +117,7 @@
   align-items: center;
   background: transparent;
   border: 0 none;
-  color: inherit;
+  color: var(--image-viewer-button-color);
   cursor: pointer;
   display: inline-flex;
   gap: $spacing-half;
@@ -122,6 +125,10 @@
   min-height: $wcag-touch-target-size-aaa;
   min-width: $wcag-touch-target-size-aaa;
   padding: 0;
+
+  &:hover:not([aria-disabled='true']) {
+    color: var(--image-viewer-button-color-hover);
+  }
 
   &:focus-visible {
     outline: 3px solid $color-white;
@@ -138,16 +145,16 @@
   grid-column: 2;
 
   &::after {
-    @include pseudo-icon('zoom-out', $spacing-and-half, $color-white);
+    @include pseudo-icon('zoom-out', $spacing-and-half, currentColor);
   }
 }
 
 .image-viewer__button--zoom-in::after {
-  @include pseudo-icon('zoom-in', $spacing-and-half, $color-white);
+  @include pseudo-icon('zoom-in', $spacing-and-half, currentColor);
 }
 
 .image-viewer__button--info::after {
-  @include pseudo-icon('info-circle-fill', $spacing-and-half, $color-white);
+  @include pseudo-icon('info-circle-fill', $spacing-and-half, currentColor);
 }
 
 .image-viewer__button--close {
@@ -155,7 +162,7 @@
   padding: 0 $spacing-half;
 
   &::after {
-    @include pseudo-icon('cross', $spacing-and-half, $color-white);
+    @include pseudo-icon('cross', $spacing-and-half, currentColor);
   }
 }
 
