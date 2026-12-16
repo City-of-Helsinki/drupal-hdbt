@@ -89,7 +89,7 @@
 
 // Show the caption above the bottom bar.
 .image-viewer__info {
-  @include font('body');
+  @include font('small');
   background: rgba($color-black, 0.7);
   bottom: var(--image-viewer-bar-height);
   box-sizing: border-box;
@@ -103,7 +103,7 @@
 }
 
 .image-viewer__level {
-  @include font('body');
+  @include font('small');
   min-width: 3ch;
   text-align: center;
 }
@@ -167,7 +167,7 @@
 }
 
 .image-viewer__button-label {
-  @include font('body');
+  @include font('button');
 
   @include breakpoint(max-width $breakpoint-m) {
     @include visually-hidden;
