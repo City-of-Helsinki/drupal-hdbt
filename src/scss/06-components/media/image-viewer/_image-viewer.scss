@@ -169,7 +169,7 @@
 .image-viewer__button-label {
   @include font('body');
 
-  @include breakpoint(max-width ($breakpoint-m - 1px)) {
+  @include breakpoint(max-width $breakpoint-m) {
     @include visually-hidden;
   }
 }
