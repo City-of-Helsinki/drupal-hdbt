@@ -49,6 +49,7 @@ const styles = [
   ['src/scss/06-components/paragraphs/liftup-with-image/__index.scss', 'css/liftup-with-image.min.css'],
   ['src/scss/06-components/pages/unit/__index.scss', 'css/unit.min.css'],
   ['src/scss/06-components/forms/select/__index.scss', 'css/select.min.css'],
+  ['src/scss/06-components/media/image-viewer/__index.scss', 'css/image-viewer.min.css'],
 ];
 
 // Static files.
@@ -60,7 +61,6 @@ const staticFiles = [
   ['node_modules/hyphenopoly/min/patterns/en-us.wasm', `${outDir}/js/hyphenopoly/patterns/en-us.wasm`],
   ['node_modules/focus-trap/dist/focus-trap.umd.min.js', `${outDir}/js/focus-trap/focus-trap.min.js`],
   ['node_modules/tabbable/dist/index.umd.min.js', `${outDir}/js/tabbable/tabbable.min.js`],
-  ['src/fonts/**/*.{woff2,woff}', `${outDir}/fonts`],
 ];
 
 // Builder configurations.

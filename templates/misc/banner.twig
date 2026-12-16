@@ -47,6 +47,9 @@
     {% if description %}
       <div class="banner__desc{% if banner_desc_class %} {{ banner_desc_class }}{% endif %}">{{ description }}</div>
     {% endif %}
+    {% block banner_content %}
+      {{ banner_content }}
+    {% endblock %}
   </div>
   {% if link %}
     {% include '@hdbt/navigation/link-button.html.twig' with {
