@@ -46,6 +46,7 @@
   {% embed "@hdbt/navigation/nav-toggle-button.twig" with {
     modifier_class: 'nav-toggle--menu' ~ (use_global_main_menu_desktop ? '' : ' nav-toggle--mobile-only'),
     controls: dropdown_id,
+    anchor_target: '#menu',
     js_target: 'js-menu-toggle-button',
     open_label: 'Menu'|t({}, {'context': 'Mobile navigation menu open button text'}),
   } %}
@@ -64,6 +65,14 @@
           {{ drupal_entity('block', 'external_menu_mega_menu', check_access=false) }}
         </div>
       {% endif %}
+
+      {#
+        Server-rendered menu that works without JavaScript.
+        Hidden with CSS once menu.js has set data-js on #menu.
+      #}
+      <div class="mobile-menu-fallback-wrapper">
+        {{ content }}
+      </div>
 
       <div id="mmenu" class="mmenu">
         <div id="mmenu__panels" class="mmenu__panels"></div>
