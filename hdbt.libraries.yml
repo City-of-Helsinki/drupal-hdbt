@@ -197,6 +197,18 @@ hyphenopoly-loader:
       attributes: { defer: true }
     }
 
+image-viewer:
+  aggregate_target:
+    css: true
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  css:
+    theme:
+      dist/css/image-viewer.min.css: {
+        minified: true
+      }
+  dependencies:
+    - hdbt/global-styling
+
 job-search:
   version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
