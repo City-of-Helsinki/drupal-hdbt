@@ -2,19 +2,20 @@ import type { JSX } from 'react';
 import CardItem from '@/react/common/Card';
 import CardImage from '@/react/common/CardImage';
 import CardPicture from '@/react/common/CardPicture';
+import { useMainImage } from '@/react/common/hooks/useMainImage';
 import type { HealthStation } from '../types/HealthStation';
 
 const ResultCard = ({
   address,
   name,
   name_override,
+  main_image_url,
   picture_url,
   provided_languages,
-  media_as_objects,
   url,
 }: HealthStation) => {
   const title = name_override?.[0] || name?.[0];
-  const imageOverride = media_as_objects?.[0].picture_url_override;
+  const { src, keyedStyles, photographer, title: imageTitle } = useMainImage(main_image_url);
 
   if (!title) {
     return null;
@@ -23,8 +24,8 @@ const ResultCard = ({
   type CardImageType = JSX.Element | undefined;
   let cardImage: CardImageType;
 
-  if (imageOverride) {
-    cardImage = <CardPicture imageOverride={imageOverride} title={imageOverride.title} />;
+  if (src) {
+    cardImage = <CardPicture imageUrls={keyedStyles} photographer={photographer} src={src} title={imageTitle} />;
   } else if (picture_url?.[0]) {
     cardImage = <CardImage src={picture_url?.[0]} />;
   } else {

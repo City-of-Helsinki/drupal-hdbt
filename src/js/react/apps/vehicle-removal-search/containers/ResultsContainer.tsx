@@ -2,6 +2,7 @@ import type { estypes } from '@elastic/elasticsearch';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import useSWR from 'swr';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import SearchStatus from '@/react/common/SearchStatus';
 import ResultsList from '../components/ResultsList';
 import { getFetcher } from '../helpers/Fetcher';
@@ -11,7 +12,7 @@ import { triggerFocusAtom } from '../store';
 import type VehicleRemoval from '../types/VehicleRemoval';
 
 const ResultsContainer = () => {
-  const url = drupalSettings?.helfi_react_search?.elastic_proxy_url;
+  const url = getElasticUrl();
   const query = useVehicleRemovalQuery();
 
   const fetcher = useMemo(() => getFetcher<estypes.SearchResponse<VehicleRemoval>>(url), [url]);
