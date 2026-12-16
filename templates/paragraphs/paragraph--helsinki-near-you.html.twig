@@ -1,0 +1,95 @@
+{#
+  Helsinki near you paragraph.
+
+  The address search is submitted to the Helsinki near you results page on
+  etusivu. Before submitting, hdbt/search-block-form-validation checks that
+  the address is given and that the address search finds it. The address
+  suggestions come from helfi_platform_config/location_autocomplete.
+
+  The error messages are outside the .hds-text-input element, because the
+  location autocomplete removes error texts inside it when the value changes.
+  Without JavaScript the results page handles the errors: an empty or unknown
+  address leads to the Helsinki near you front page.
+#}
+{% set input_id = helsinki_near_you_id ~ '-address' %}
+{% set address_search_url = path('helfi_api_base.location_autocomplete') %}
+
+{% block paragraph %}
+  {{ attach_library('hdbt/search-block-form-validation') }}
+  {{ attach_library('helfi_platform_config/location_autocomplete') }}
+  {% embed "@hdbt/misc/component.twig" with
+    {
+      component_classes: [
+        'component--banner',
+        'component--banner-align-left',
+        'component--banner--helsinki-near-you',
+        'component--banner-has-icon',
+      ],
+      component_content_class: 'banner',
+    }
+  %}
+    {% block component_content %}
+      {% embed "@hdbt/misc/banner.twig" with {
+          icon_name: 'location',
+          title: helsinki_near_you_title,
+          description: helsinki_near_you_description,
+        } %}
+        {% block banner_content %}
+          <form
+            class="helsinki-near-you-search__form"
+            action="{{ helsinki_near_you_form_url }}"
+            method="get"
+            role="search"
+            aria-label="{{ helsinki_near_you_aria_label }}"
+            novalidate
+            data-search-block-validation
+            data-address-check-url="{{ address_search_url }}"
+          >
+            <div class="helsinki-near-you-search__fields">
+              <div class="hds-text-input helsinki-near-you-search__input">
+                <label class="hds-text-input__label" for="{{ input_id }}">{{ 'Street address'|t({}, {'context': 'Helsinki near you block'}) }}</label>
+                <div class="helfi-location-autocomplete__wrapper hds-text-input__input-wrapper">
+                  <input
+                    type="text"
+                    id="{{ input_id }}"
+                    name="home_address"
+                    class="hds-text-input__input"
+                    maxlength="128"
+                    autocomplete="off"
+                    placeholder="{{ 'For example, Kotikatu 1'|t({}, {'context': 'Helsinki near you block'}) }}"
+                    data-helfi-location-autocomplete
+                    data-autocomplete-path="{{ address_search_url }}"
+                  >
+                  <div class="helfi-location-autocomplete__loader">
+                    <div class="hds-loading-spinner hds-loading-spinner--small">
+                      <div></div>
+                      <div></div>
+                      <div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="hds-button hds-button--primary helsinki-near-you-search__submit">
+                <span class="hds-button__label">{{ 'Search'|t({}, {'context': 'Helsinki near you block'}) }}</span>
+              </button>
+            </div>
+            <span class="hds-text-input__error-text helsinki-near-you-search__error" id="{{ input_id }}-required-error" data-search-required-error role="alert" hidden>
+              {{- 'Street address is required.'|t({}, {'context': 'Helsinki near you block'}) -}}
+            </span>
+            <div class="hds-notification hds-notification--error helsinki-near-you-search__error" id="{{ input_id }}-not-found-error" data-search-not-found-error role="alert" hidden>
+              <div class="hds-notification__content">
+                <div class="hds-notification__label">
+                  <span class="hds-icon hds-icon--error-fill" aria-hidden="true"></span>
+                  <span>{{ 'No results found for this street address'|t({}, {'context': 'Address search error message'}) }}</span>
+                </div>
+                <div class="hds-notification__body">
+                  {{- 'Please check that the address you entered is correct or try another nearby address. The search function suggests alternatives as you start typing.'|t({}, {'context': 'Address search error message'}) -}}
+                </div>
+              </div>
+            </div>
+          </form>
+        {% endblock banner_content %}
+      {% endembed %}
+    {% endblock component_content %}
+  {% endembed %}
+{% endblock paragraph %}

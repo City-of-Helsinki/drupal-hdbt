@@ -380,10 +380,10 @@ search-helper:
       minified: true
     }
 
-contact-search-block-form-validation:
+search-block-form-validation:
   version: HELFI_DEPLOYMENT_IDENTIFIER
   js:
-    dist/js/contactSearchBlockFormValidation.min.js: {
+    dist/js/searchBlockFormValidation.min.js: {
       minified: true
     }
   dependencies:

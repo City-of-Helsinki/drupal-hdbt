@@ -2272,3 +2272,31 @@ msgstr "Yhteystietohaku"
 msgctxt "Contact search block, no javascript"
 msgid "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."
 msgstr "käyttää JavaScriptiä. Selaimesi ei tue JavaScriptiä tai se on pois käytöstä. Tarkista selaimesi asetukset ja yritä uudelleen."
+
+msgctxt "Helsinki near you block"
+msgid "Helsinki near you"
+msgstr "Helsinki lähelläsi"
+
+msgctxt "Helsinki near you block"
+msgid "Helsinki near you @number"
+msgstr "Helsinki lähelläsi @number"
+
+msgctxt "Helsinki near you block"
+msgid "Type in your address to see services, events and news near you."
+msgstr "Kirjoita osoitteesi ja löydä palveluita, tapahtumia ja uutisia läheltäsi."
+
+msgctxt "Helsinki near you block"
+msgid "Street address"
+msgstr "Katuosoite"
+
+msgctxt "Helsinki near you block"
+msgid "For example, Kotikatu 1"
+msgstr "Esim. Kotikatu 1"
+
+msgctxt "Helsinki near you block"
+msgid "Search"
+msgstr "Etsi"
+
+msgctxt "Helsinki near you block"
+msgid "Street address is required."
+msgstr "Katuosoite on pakollinen."
