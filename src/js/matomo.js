@@ -20,8 +20,8 @@ function getBrowserSize() {
     const getNewsTaxonomyTermIds = () => drupalSettings.news_taxonomy_term_ids;
     const hasStatisticsConsent = () => Boolean(Drupal.cookieConsent.getConsentStatus(['statistics']));
     const getCookieConsentStatus = () => (hasStatisticsConsent() ? 'Accepted' : 'Not accepted');
-    // biome-ignore lint/suspicious/noAssignInExpressions: _paq assignment is intentional.
-    const _paq = (window._paq = window._paq || []);
+    window._paq = window._paq || [];
+    const _paq = window._paq;
     const excludedParams = [
       'maintheme',
       'channeltype',

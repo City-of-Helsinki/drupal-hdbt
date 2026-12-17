@@ -16,12 +16,7 @@ import { setPageAtom, urlAtom } from '../store';
 import type NewsItem from '../types/NewsItem';
 import SearchMonitorContainer from './SearchMonitorContainer';
 
-type ResultsContainerProps = { hidePagination?: boolean };
-
-const ResultsContainer = ({
-  // biome-ignore lint/correctness/noUnusedFunctionParameters: @todo UHF-12501
-  hidePagination = false,
-}: ResultsContainerProps): JSX.Element => {
+const ResultsContainer = (): JSX.Element => {
   const size = drupalSettings?.helfi_news_archive?.max_results ?? Global.SIZE;
   const hideForm = drupalSettings?.helfi_news_archive?.hide_form ?? false;
   const cardsWithBorders = drupalSettings?.helfi_news_archive?.cardsWithBorders ?? false;
