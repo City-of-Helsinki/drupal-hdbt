@@ -1,7 +1,16 @@
 {% block paragraph %}
   <figure class="image-gallery__item">
     <div class="image-gallery__item-image">
-      {{content.field_gallery_image}}
+      {% if image_viewer %}
+        {% include '@hdbt/misc/image-viewer.twig' with {
+          image: content.field_gallery_image,
+          image_viewer: image_viewer,
+          caption: gallery_image_description.caption,
+          credit: gallery_image_description.credit,
+        } only %}
+      {% else %}
+        {{content.field_gallery_image}}
+      {% endif %}
     </div>
     {% if gallery_image_description.caption or gallery_image_description.credit %}
       {% embed '@hdbt/misc/caption.twig' with {
