@@ -1040,16 +1040,9 @@ function hdbt_preprocess_paragraph__helsinki_near_you(array &$variables): void {
   $paragraph = $variables['paragraph'];
   $langcode = $variables['language']->getId();
 
-  // The search is submitted straight to the Helsinki near you results page.
-  // The results page redirects empty and unknown addresses to the Helsinki
-  // near you front page.
   $variables['helsinki_near_you_form_url'] = _hdbt_resolve_helsinki_near_you_results_url($langcode);
-  // Without JavaScript, the paragraph links to the Helsinki near you front
-  // page instead.
   $variables['helsinki_near_you_url'] = _hdbt_resolve_helsinki_near_you_url($langcode);
 
-  // The title and description fall back to the default texts when the
-  // content producer has left them empty.
   $title = $paragraph->hasField('field_near_you_title') ? $paragraph->get('field_near_you_title')->value : NULL;
   $description = $paragraph->hasField('field_near_you_description') ? $paragraph->get('field_near_you_description')->value : NULL;
   $variables['helsinki_near_you_title'] = $title ?: t('Helsinki near you', [], ['context' => 'Helsinki near you block']);
@@ -1057,14 +1050,12 @@ function hdbt_preprocess_paragraph__helsinki_near_you(array &$variables): void {
 
   // Make the search landmark label and element IDs unique when the page
   // has more than one Helsinki near you block.
-  // Count the blocks in both the upper and the lower content area.
   [$position, $total] = _hdbt_get_paragraph_position($paragraph, ['field_content', 'field_lower_content']);
   $variables['helsinki_near_you_id'] = $position > 1 ? 'helsinki-near-you-' . $position : 'helsinki-near-you';
   $variables['helsinki_near_you_aria_label'] = $total > 1
     ? t('Helsinki near you @number', ['@number' => $position], ['context' => 'Helsinki near you block'])
     : t('Helsinki near you', [], ['context' => 'Helsinki near you block']);
 
-  // The position depends on the parent, so re-render when it changes.
   if ($parent = $paragraph->getParentEntity()) {
     $variables['#cache']['tags'] = Cache::mergeTags(
       $variables['#cache']['tags'] ?? [],

@@ -55,7 +55,6 @@
   }
 }
 
-// Hide the search form if JavaScript is disabled, like the contact search.
 html:not(.js) .helsinki-near-you-search__form {
   display: none;
 }

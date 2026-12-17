@@ -1,16 +1,3 @@
-{#
-  Helsinki near you paragraph.
-
-  The address search is submitted to the Helsinki near you results page on
-  etusivu. Before submitting, hdbt/search-block-form-validation checks that
-  the address is given and that the address search finds it. The address
-  suggestions come from helfi_platform_config/location_autocomplete.
-
-  The error messages are outside the .hds-text-input element, because the
-  location autocomplete removes error texts inside it when the value changes.
-  Without JavaScript the form is hidden and a link to the Helsinki near you
-  front page is shown instead, like in the contact search paragraph.
-#}
 {% set input_id = helsinki_near_you_id ~ '-address' %}
 {% set address_search_url = path('helfi_api_base.location_autocomplete') %}
 
