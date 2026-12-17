@@ -1,8 +1,7 @@
 .component--banner--helsinki-near-you {
   .banner {
-    background-color: $color-suomenlinna;
-
     @include button-palettes('on-light-bg');
+    background-color: $color-suomenlinna;
   }
 
   .banner__title:focus {
@@ -39,7 +38,6 @@
   @include breakpoint($breakpoint-m) {
     gap: $spacing-double;
   }
-
 }
 
 .helsinki-near-you-search__submit {

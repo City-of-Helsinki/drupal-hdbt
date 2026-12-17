@@ -75,6 +75,10 @@
           });
 
           container.classList.toggle('hds-text-input--invalid', Boolean(type));
+          // The location autocomplete does not open its suggestions on focus
+          // when the input has the error class, so the list doesn't cover
+          // the error message when the input is focused below.
+          input.classList.toggle('error', Boolean(type));
           if (type) {
             input.setAttribute('aria-invalid', 'true');
           } else {
