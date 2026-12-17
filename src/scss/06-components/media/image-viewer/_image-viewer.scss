@@ -92,11 +92,30 @@
 
 .image-viewer__bar--bottom {
   bottom: 0;
-  display: flex;
+  display: grid;
+  gap: $spacing-half;
+  grid-template-columns: 1fr auto 1fr;
 
   &[hidden] {
     display: none;
   }
+}
+
+.image-viewer__navigation {
+  align-items: center;
+  display: flex;
+  gap: $spacing-half;
+  grid-column: 2;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.image-viewer__counter {
+  @include font('small');
+  min-width: 5ch;
+  text-align: center;
 }
 
 // Show the caption above the bottom bar.
@@ -189,8 +208,30 @@
   @include pseudo-icon('zoom-in', $spacing-and-half, currentColor);
 }
 
-.image-viewer__button--info::after {
-  @include pseudo-icon('info-circle-fill', $spacing-and-half, currentColor);
+.image-viewer__button--info {
+  grid-column: 1;
+  justify-self: start;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &::after {
+    @include pseudo-icon('info-circle-fill', $spacing-and-half, currentColor);
+  }
+}
+
+.image-viewer__button--previous,
+.image-viewer__button--next {
+  border: 2px solid currentColor;
+}
+
+.image-viewer__button--previous::after {
+  @include pseudo-icon('angle-left', $spacing-and-half, currentColor);
+}
+
+.image-viewer__button--next::after {
+  @include pseudo-icon('angle-right', $spacing-and-half, currentColor);
 }
 
 .image-viewer__button--close {
