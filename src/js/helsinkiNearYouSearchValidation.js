@@ -1,12 +1,8 @@
 ((Drupal, once) => {
-  // Validates the search forms of the search block paragraphs, such as the
-  // contact search and the Helsinki near you paragraphs.
-  //
-  // The form must have the data-search-block-validation attribute. An empty
-  // search field shows the [data-search-required-error] element. If the form
-  // has a data-address-check-url attribute, the address is also checked
-  // against the address search and the [data-search-not-found-error] element
-  // is shown when nothing is found.
+  // Validates the Helsinki near you block form before it is submitted.
+  // An empty address shows the required error. Otherwise the address is
+  // checked against the address search, and the not found error is shown
+  // if nothing is found.
   const ADDRESS_CHECK_TIMEOUT = 5000;
 
   const addDescribedBy = (input, id) => {
@@ -49,26 +45,26 @@
     return Array.isArray(results) && results.length > 0;
   };
 
-  Drupal.behaviors.hdbtSearchBlockFormValidation = {
+  Drupal.behaviors.hdbtHelsinkiNearYouSearchValidation = {
     attach(context) {
-      once('hdbt-search-block-form-validation', 'form[data-search-block-validation]', context).forEach((form) => {
-        const input = form.querySelector('.hds-search-input__input, .hds-text-input__input');
-        if (!input) return;
-
-        const container = input.closest('.hds-search-input, .hds-text-input');
+      once(
+        'hdbt-helsinki-near-you-search-validation',
+        '.component--banner--helsinki-near-you .helsinki-near-you-search__form',
+        context,
+      ).forEach((form) => {
+        const container = form.querySelector('.hds-text-input');
+        const input = form.querySelector('.hds-text-input__input');
         const errors = {
           required: form.querySelector('[data-search-required-error]'),
           notFound: form.querySelector('[data-search-not-found-error]'),
         };
-        const invalidClass = container?.classList.contains('hds-search-input')
-          ? 'hds-search-input--invalid'
-          : 'hds-text-input--invalid';
         const addressCheckUrl = form.dataset.addressCheckUrl;
+        if (!container || !input || !errors.required || !errors.notFound || !addressCheckUrl) return;
+
         let checking = false;
 
         const showError = (type) => {
           Object.entries(errors).forEach(([name, error]) => {
-            if (!error) return;
             const visible = name === type;
             error.hidden = !visible;
             if (visible) {
@@ -78,7 +74,7 @@
             }
           });
 
-          container?.classList.toggle(invalidClass, Boolean(type));
+          container.classList.toggle('hds-text-input--invalid', Boolean(type));
           if (type) {
             input.setAttribute('aria-invalid', 'true');
           } else {
@@ -87,20 +83,15 @@
         };
 
         form.addEventListener('submit', async (event) => {
+          event.preventDefault();
           const value = input.value.trim();
 
           if (value === '') {
-            event.preventDefault();
-            showError(errors.required ? 'required' : null);
+            showError('required');
             input.focus();
             return;
           }
 
-          if (!addressCheckUrl) {
-            return;
-          }
-
-          event.preventDefault();
           if (checking) return;
           checking = true;
           form.setAttribute('aria-busy', 'true');
@@ -109,7 +100,7 @@
           try {
             found = await addressExists(addressCheckUrl, value);
           } catch (_e) {
-            // Let the search page handle the address if the check fails.
+            // Let the results page handle the address if the check fails.
             found = true;
           } finally {
             checking = false;

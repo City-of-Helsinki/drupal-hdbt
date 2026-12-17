@@ -2,7 +2,7 @@
 {% set address_search_url = path('helfi_api_base.location_autocomplete') %}
 
 {% block paragraph %}
-  {{ attach_library('hdbt/search-block-form-validation') }}
+  {{ attach_library('hdbt/helsinki-near-you-search-validation') }}
   {{ attach_library('helfi_platform_config/location_autocomplete') }}
   {% embed "@hdbt/misc/component.twig" with
     {
@@ -29,11 +29,10 @@
             role="search"
             aria-label="{{ helsinki_near_you_aria_label }}"
             novalidate
-            data-search-block-validation
             data-address-check-url="{{ address_search_url }}"
           >
             <div class="helsinki-near-you-search__fields">
-              {# The errors are outside .hds-text-input, see the comment at the top. #}
+              {# The errors are outside the inner .hds-text-input, because the location autocomplete removes error texts inside it. #}
               <div class="helsinki-near-you-search__input">
                 <div class="hds-text-input">
                   <label class="hds-text-input__label" for="{{ input_id }}">{{ 'Street address'|t({}, {'context': 'Helsinki near you block'}) }}</label>
