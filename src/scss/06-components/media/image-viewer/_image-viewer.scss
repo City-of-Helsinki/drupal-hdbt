@@ -30,7 +30,8 @@
 
 .image-viewer__dialog--controls-hidden {
   .image-viewer__bar,
-  .image-viewer__info {
+  .image-viewer__info,
+  .image-viewer__button--close {
     visibility: hidden;
   }
 
@@ -167,7 +168,7 @@
 
   &:focus-visible {
     outline: 3px solid $color-white;
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
 
   &[aria-disabled='true'] {
@@ -189,10 +190,10 @@
 .image-viewer__button--show-controls {
   background: var(--image-viewer-bar-background-color);
   display: none;
-  left: $spacing-half;
+  inset-block-start: $spacing-half;
+  inset-inline-start: $spacing-half;
   padding: 0 $spacing-half;
   position: absolute;
-  top: $spacing-half;
   z-index: 1;
 
   &::before {
@@ -238,9 +239,13 @@
   @include pseudo-icon('angle-right', $spacing-and-half, currentColor);
 }
 
+// Place the button at the end of the top bar.
 .image-viewer__button--close {
-  justify-self: end;
+  inset-block-start: $spacing-half;
+  inset-inline-end: $spacing-half;
   padding: 0 $spacing-half;
+  position: absolute;
+  z-index: 2;
 
   &::after {
     @include pseudo-icon('cross', $spacing-and-half, currentColor);
