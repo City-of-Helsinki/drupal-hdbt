@@ -167,7 +167,7 @@
 
   &:focus-visible {
     outline: 3px solid $color-white;
-    outline-offset: -3px;
+    outline-offset: 1px;
   }
 
   &[aria-disabled='true'] {
