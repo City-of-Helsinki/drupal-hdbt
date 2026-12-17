@@ -1,6 +1,7 @@
 import { Tag } from 'hds-react';
 import React, { type JSX } from 'react';
 import type TagType from '@/types/TagType';
+import { withContentKeys } from './helpers/ContentKeys';
 
 interface TagsProps {
   tags: Array<TagType>;
@@ -30,14 +31,8 @@ export function Tags({ tags, isInteractive, langAttribute, insideCard }: TagsPro
       role: insideCard ? 'group' : undefined, // When inside a card, use role="group" to group the tags together.
     },
     <ul className={`content-tags__tags ${typeClass}`}>
-      {tags.map((item: TagType, index: number) => (
-        <li
-          // Tag labels are not guaranteed to be unique, so the index disambiguates.
-          // biome-ignore lint/suspicious/noArrayIndexKey: the list is static and never reordered
-          key={`${item.tag}-${index}`}
-          className='content-tags__tags__tag'
-          {...langAttribute}
-        >
+      {withContentKeys(tags, (tag) => tag.tag ?? '').map(({ key, item }) => (
+        <li key={key} className='content-tags__tags__tag' {...langAttribute}>
           <Tag className={`${item.color ? `content-tags__tags__tag--${item.color}` : ''}`} iconStart={item.iconStart}>
             {item.tag ?? ''}
           </Tag>

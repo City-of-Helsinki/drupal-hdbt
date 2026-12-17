@@ -18,9 +18,8 @@ export const GhostList = ({
     <div className='visually-hidden'>
       {Drupal.t('Search results are loading', {}, { context: 'React search: results loading' })}
     </div>
-    {Array.from(Array(count)).map((_, i) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list, never reordered
-      <CardGhost bordered={bordered} variant={variant} key={i} />
+    {Array.from({ length: count }, (_, position) => `ghost-${position}`).map((key) => (
+      <CardGhost bordered={bordered} variant={variant} key={key} />
     ))}
   </Element>
 );

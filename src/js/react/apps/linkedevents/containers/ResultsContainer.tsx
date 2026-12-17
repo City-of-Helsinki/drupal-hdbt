@@ -59,12 +59,11 @@ function ResultsContainer({
     submittedParams,
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scrollTarget.current is a ref, intentionally read at effect run time
   useEffect(() => {
     if (!readInitialized() && !loading && !validating && scrollTarget.current) {
       setInitialized(true);
     }
-  }, [loading, readInitialized, setInitialized, validating]);
+  }, [loading, readInitialized, scrollTarget, setInitialized, validating]);
 
   if (error) {
     return retriesExhausted ? (

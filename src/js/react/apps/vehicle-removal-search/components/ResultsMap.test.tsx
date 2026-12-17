@@ -121,10 +121,7 @@ describe('getNoticeNumber', () => {
   });
 
   test('handles numbers returned as arrays', () => {
-    // biome-ignore lint/suspicious/noExplicitAny: the index may return arrays for single values.
-    expect(getNoticeNumber({ _index: 'i', _id: 'x.1', _source: { notice_number: [73567] as any, map_url: '' } })).toBe(
-      73567,
-    );
+    expect(getNoticeNumber({ _index: 'i', _id: 'x.1', _source: { notice_number: [73567], map_url: '' } })).toBe(73567);
   });
 
   test('returns null when the number is not indexed', () => {

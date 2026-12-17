@@ -9,7 +9,9 @@ import useVehicleRemovalQuery from './useVehicleRemovalQuery';
 // About 300 notice numbers fit into a kartta.hel.fi URL
 export const MAP_FETCH_SIZE = 300;
 
-type MapSource = Pick<VehicleRemoval, 'notice_number' | 'map_url'>;
+type MapSource = {
+  [K in keyof Pick<VehicleRemoval, 'notice_number' | 'map_url'>]: VehicleRemoval[K] | VehicleRemoval[K][];
+};
 
 // The index may return single values as arrays.
 export const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value);
