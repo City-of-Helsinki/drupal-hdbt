@@ -2304,3 +2304,11 @@ msgstr "Etsi"
 msgctxt "Helsinki near you block"
 msgid "Street address is required."
 msgstr "Katuosoite on pakollinen."
+
+msgctxt "Helsinki near you block, no javascript"
+msgid "Helsinki near you"
+msgstr "Helsinki lähelläsi"
+
+msgctxt "Helsinki near you block, no javascript"
+msgid "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."
+msgstr "käyttää JavaScriptiä. Selaimesi ei tue JavaScriptiä tai se on pois käytöstä. Tarkista selaimesi asetukset ja yritä uudelleen."

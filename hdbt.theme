@@ -236,7 +236,7 @@ function _hdbt_resolve_ai_search_form_url(string $langcode, array $query = []): 
 }
 
 /**
- * Resolves the Helsinki near you results page URL for the given language.
+ * Resolves the Helsinki near you front page URL for the given language.
  *
  * The Helsinki near you page only exists in Finnish, Swedish and English,
  * so other languages link to the English page.
@@ -245,15 +245,10 @@ function _hdbt_resolve_ai_search_form_url(string $langcode, array $query = []): 
  *   The language code.
  *
  * @return string
- *   The Helsinki near you results page URL.
+ *   The Helsinki near you front page URL.
  */
-function _hdbt_resolve_helsinki_near_you_results_url(string $langcode): string {
+function _hdbt_resolve_helsinki_near_you_url(string $langcode): string {
   $langcode = in_array($langcode, ['fi', 'sv'], TRUE) ? $langcode : 'en';
-  $path = match ($langcode) {
-    'fi' => 'tulokset',
-    'sv' => 'resultat',
-    default => 'results',
-  };
 
   $resolver = \Drupal::service(EnvironmentResolverInterface::class);
   try {
@@ -263,12 +258,29 @@ function _hdbt_resolve_helsinki_near_you_results_url(string $langcode): string {
       'fi' => 'helsinki-lahellasi',
       'sv' => 'helsingfors-nara-dig',
       default => 'helsinki-near-you',
-    } . '/' . $path;
+    };
   }
   catch (\Exception) {
     // Falls back to production url on failure.
-    return GlobalUrl::HelsinkiNearYouLink->url($langcode) . '/' . $path;
+    return GlobalUrl::HelsinkiNearYouLink->url($langcode);
   }
+}
+
+/**
+ * Resolves the Helsinki near you results page URL for the given language.
+ *
+ * @param string $langcode
+ *   The language code.
+ *
+ * @return string
+ *   The Helsinki near you results page URL.
+ */
+function _hdbt_resolve_helsinki_near_you_results_url(string $langcode): string {
+  return _hdbt_resolve_helsinki_near_you_url($langcode) . '/' . match ($langcode) {
+    'fi' => 'tulokset',
+    'sv' => 'resultat',
+    default => 'results',
+  };
 }
 
 /**
@@ -1032,6 +1044,9 @@ function hdbt_preprocess_paragraph__helsinki_near_you(array &$variables): void {
   // The results page redirects empty and unknown addresses to the Helsinki
   // near you front page.
   $variables['helsinki_near_you_form_url'] = _hdbt_resolve_helsinki_near_you_results_url($langcode);
+  // Without JavaScript, the paragraph links to the Helsinki near you front
+  // page instead.
+  $variables['helsinki_near_you_url'] = _hdbt_resolve_helsinki_near_you_url($langcode);
 
   // The title and description fall back to the default texts when the
   // content producer has left them empty.
