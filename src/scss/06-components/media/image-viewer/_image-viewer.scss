@@ -8,10 +8,11 @@
 }
 
 .image-viewer__dialog {
+  --image-viewer-bar-background-color: #{rgba($color-black, 0.7)};
   --image-viewer-bar-height: #{$wcag-touch-target-size-aaa + 2 * $spacing-half};
   --image-viewer-color: #{$color-white};
-  --image-viewer-button-color: #{$color-black-10};
-  --image-viewer-button-color-hover: #{$color-white};
+  --image-viewer-button-color: #{$color-white};
+  --image-viewer-button-background-color-hover: #{rgba($color-white, 0.1)};
   background: $color-black;
   border: 0;
   color: var(--image-viewer-color);
@@ -24,6 +25,32 @@
 
   &:focus {
     outline: none;
+  }
+}
+
+.image-viewer__dialog--controls-hidden {
+  .image-viewer__bar,
+  .image-viewer__info,
+  .image-viewer__button--close {
+    visibility: hidden;
+  }
+
+  .image-viewer__button--show-controls {
+    display: inline-flex;
+
+    &:focus {
+      background-color: transparent;
+      outline-offset: -2px;
+    }
+
+    &:focus::after {
+      background: var(--image-viewer-bar-background-color);
+      content: "";
+      height: calc(100% + 6px);
+      position: absolute;
+      width: calc(100% + 6px);
+      z-index: -1;
+    }
   }
 }
 
@@ -50,6 +77,10 @@
   max-width: 100%;
   position: absolute;
   width: auto;
+
+  &:focus {
+    outline: none;
+  }
 }
 
 .image-viewer__status {
@@ -61,7 +92,7 @@
 
 .image-viewer__bar {
   align-items: center;
-  background: rgba($color-black, 0.7);
+  background: var(--image-viewer-bar-background-color);
   box-sizing: border-box;
   left: 0;
   min-height: var(--image-viewer-bar-height);
@@ -80,17 +111,36 @@
 
 .image-viewer__bar--bottom {
   bottom: 0;
-  display: flex;
+  display: grid;
+  gap: $spacing-half;
+  grid-template-columns: 1fr auto 1fr;
 
   &[hidden] {
     display: none;
   }
 }
 
+.image-viewer__navigation {
+  align-items: center;
+  display: flex;
+  gap: $spacing-half;
+  grid-column: 2;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.image-viewer__counter {
+  @include font('small');
+  min-width: 5ch;
+  text-align: center;
+}
+
 // Show the caption above the bottom bar.
 .image-viewer__info {
   @include font('small');
-  background: rgba($color-black, 0.7);
+  background: var(--image-viewer-bar-background-color);
   bottom: var(--image-viewer-bar-height);
   box-sizing: border-box;
   left: 0;
@@ -127,17 +177,41 @@
   padding: 0;
 
   &:hover:not([aria-disabled='true']) {
-    color: var(--image-viewer-button-color-hover);
+    background-color: var(--image-viewer-button-background-color-hover);
   }
 
   &:focus-visible {
     outline: 3px solid $color-white;
-    outline-offset: -3px;
+    outline-offset: -2px;
   }
 
   &[aria-disabled='true'] {
     cursor: default;
     opacity: 0.5;
+  }
+}
+
+.image-viewer__button--hide-controls {
+  justify-self: start;
+  padding: 0 $spacing-half;
+
+  &::before {
+    @include pseudo-icon('eye-crossed', $spacing-and-half, currentColor);
+  }
+}
+
+// Place the button where the hide controls button is.
+.image-viewer__button--show-controls {
+  background: var(--image-viewer-bar-background-color);
+  display: none;
+  inset-block-start: $spacing-half;
+  inset-inline-start: $spacing-half;
+  padding: 0 $spacing-half;
+  position: absolute;
+  z-index: 1;
+
+  &::before {
+    @include pseudo-icon('eye', $spacing-and-half, currentColor);
   }
 }
 
@@ -153,13 +227,43 @@
   @include pseudo-icon('zoom-in', $spacing-and-half, currentColor);
 }
 
-.image-viewer__button--info::after {
-  @include pseudo-icon('info-circle-fill', $spacing-and-half, currentColor);
+.image-viewer__button--info {
+  grid-column: 1;
+  justify-self: start;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &::after {
+    @include pseudo-icon('info-circle-fill', $spacing-and-half, currentColor);
+  }
 }
 
+.image-viewer__button--previous,
+.image-viewer__button--next {
+  border: 2px solid currentColor;
+
+  &:focus {
+    outline-offset: 2px;
+  }
+}
+
+.image-viewer__button--previous::after {
+  @include pseudo-icon('angle-left', $spacing-and-half, currentColor);
+}
+
+.image-viewer__button--next::after {
+  @include pseudo-icon('angle-right', $spacing-and-half, currentColor);
+}
+
+// Place the button at the end of the top bar.
 .image-viewer__button--close {
-  justify-self: end;
+  inset-block-start: $spacing-half;
+  inset-inline-end: $spacing-half;
   padding: 0 $spacing-half;
+  position: absolute;
+  z-index: 2;
 
   &::after {
     @include pseudo-icon('cross', $spacing-and-half, currentColor);

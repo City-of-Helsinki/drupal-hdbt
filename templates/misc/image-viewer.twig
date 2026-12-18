@@ -1,0 +1,14 @@
+<div class="image-viewer">
+  {{ image }}
+  <a
+    class="image-viewer__trigger"
+    href="{{ image_viewer.src }}"
+    data-width="{{ image_viewer.width }}"
+    data-height="{{ image_viewer.height }}"
+    data-alt="{{ image_viewer.alt }}"
+    data-caption="{{ caption }}"
+    data-credit="{{ credit }}"
+  >
+    <span class="visually-hidden">{{ 'Open image in a larger view'|t({}, {'context': 'Image viewer'}) }}</span>
+  </a>
+</div>

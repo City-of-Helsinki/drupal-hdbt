@@ -1,19 +1,11 @@
 <figure class="image {{figure_class}}">
   {% if image_viewer %}
-    <div class="image-viewer">
-      {{ image }}
-      <a
-        class="image-viewer__trigger"
-        href="{{ image_viewer.src }}"
-        data-width="{{ image_viewer.width }}"
-        data-height="{{ image_viewer.height }}"
-        data-alt="{{ image_viewer.alt }}"
-        data-caption="{{ image_caption.caption }}"
-        data-credit="{{ image_caption.credit }}"
-      >
-        <span class="visually-hidden">{{ 'Open image in a larger view'|t({}, {'context': 'Image viewer'}) }}</span>
-      </a>
-    </div>
+    {% include '@hdbt/misc/image-viewer.twig' with {
+      image: image,
+      image_viewer: image_viewer,
+      caption: image_caption.caption,
+      credit: image_caption.credit,
+    } only %}
   {% else %}
     {{ image }}
   {% endif %}
