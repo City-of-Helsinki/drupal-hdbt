@@ -3,6 +3,7 @@ import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import useSWR from 'swr';
 import { pastResultsSize } from '@/react/common/constants/pastResultsSize';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import { getFetcher } from '../helpers/Fetcher';
 import { ACTIVE_LIMIT, getFilteredQuery } from '../helpers/SearchFilters';
 import { type SearchState, submittedStateAtom } from '../store';
@@ -36,7 +37,7 @@ export const getPastVehicleRemovalsQuery = (submittedState: SearchState): string
  * @param enabled - Whether to fetch, so that they are only fetched when the search has no results.
  */
 const usePastVehicleRemovals = (enabled: boolean): PastVehicleRemovals => {
-  const url = drupalSettings?.helfi_react_search?.elastic_proxy_url;
+  const url = getElasticUrl();
   const submittedState = useAtomValue(submittedStateAtom);
   const query = getPastVehicleRemovalsQuery(submittedState);
   const fetcher = useMemo(() => getFetcher<estypes.SearchResponse<PastVehicleRemoval>>(url), [url]);

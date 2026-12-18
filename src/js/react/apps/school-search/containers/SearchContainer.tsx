@@ -7,7 +7,7 @@ import ResultsError from '@/react/common/ResultsError';
 import TabList from '@/react/common/TabList';
 import AppSettings from '../enum/AppSettings';
 import UseConfigurationsQuery from '../hooks/UseConfigurationsQuery';
-import { keywordAtom, paramsAtom, setConfigurationsAtom } from '../store';
+import { keywordAtom, paramsAtom, resetSearchAtom, setConfigurationsAtom } from '../store';
 import FeatureFormContainer from './FeatureFormContainer';
 import FeatureResultsContainer from './FeatureResultsContainer';
 import ProximityFormContainer from './ProximityFormContainer';
@@ -26,6 +26,7 @@ const SearchContainer = () => {
   const setKeyword = useSetAtom(keywordAtom);
   const setParams = useSetAtom(paramsAtom);
   const setConfigurations = useSetAtom(setConfigurationsAtom);
+  const resetSearch = useSetAtom(resetSearchAtom);
   const initialParams = useInitialParams({ home_address: '' });
 
   const changeSearchMode = (mode: string) => {
@@ -33,7 +34,7 @@ const SearchContainer = () => {
       return;
     }
 
-    setParams({});
+    resetSearch();
     setSearchMode(mode);
   };
 

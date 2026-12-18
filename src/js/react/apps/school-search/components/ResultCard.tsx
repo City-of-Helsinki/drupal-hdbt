@@ -3,6 +3,7 @@ import CardItem from '@/react/common/Card';
 import CardImage from '@/react/common/CardImage';
 import CardPicture from '@/react/common/CardPicture';
 import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
+import { useMainImage } from '@/react/common/hooks/useMainImage';
 import ontologyDetailsIdsToLang from '../enum/LanguageEducationMap';
 import type { School } from '../types/School';
 
@@ -14,12 +15,12 @@ const ResultCard = ({
   name_override,
   ontologyword_details_clarifications,
   ontologyword_ids,
+  main_image_url,
   picture_url,
-  media_as_objects,
   url,
 }: School) => {
   const title = name_override?.[0] || name?.[0];
-  const imageOverride = media_as_objects?.[0].picture_url_override;
+  const { src, keyedStyles, photographer, title: imageTitle } = useMainImage(main_image_url);
   const additionalFilters = additional_filters[0];
 
   if (!title) {
@@ -29,8 +30,8 @@ const ResultCard = ({
   type CardImageType = JSX.Element | undefined;
   let cardImage: CardImageType;
 
-  if (imageOverride) {
-    cardImage = <CardPicture imageOverride={imageOverride} title={imageOverride.title} />;
+  if (src) {
+    cardImage = <CardPicture imageUrls={keyedStyles} photographer={photographer} src={src} title={imageTitle} />;
   } else if (picture_url?.[0]) {
     cardImage = <CardImage src={picture_url?.[0]} />;
   } else {

@@ -22,6 +22,11 @@
   }
 }
 
+// No-JS fallback: show the cross icon on the close anchor that is visible when #menu is targeted.
+.nav-toggle--menu .nav-toggle__anchor .nav-toggle__label--close::before {
+  @include pseudo-icon-replace('cross');
+}
+
 .nav-toggle-dropdown--menu,
 .nav-toggle-dropdown--search {
   grid-area: menu;
@@ -47,7 +52,22 @@
   overflow-y: hidden;
 }
 
+// Server-rendered fallback menu, used when JS is not available
+.mobile-menu-fallback-wrapper {
+  padding-block-start: $spacing;
+
+  // Desktop uses the server-rendered mega menu instead
+  @include breakpoint($breakpoint-l) {
+    display: none;
+  }
+}
+
+#menu[data-js] ~ * .mobile-menu-fallback-wrapper {
+  display: none;
+}
+
 // What should happen when menu is opened
+#menu:not([data-js]):target,
 #menu[data-target='true'] {
   & ~ * .header-branding {
     @include breakpoint(max-width $breakpoint-l) {

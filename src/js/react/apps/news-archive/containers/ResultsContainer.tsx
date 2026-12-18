@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { type JSX, type SyntheticEvent, useRef } from 'react';
 import { GhostList } from '@/react/common/GhostList';
+import usePopState from '@/react/common/hooks/usePopState';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import Pagination from '@/react/common/Pagination';
 import ResultsEmpty from '@/react/common/ResultsEmpty';
@@ -12,7 +13,7 @@ import ResultCard from '../components/results/ResultCard';
 import Global from '../enum/Global';
 import useIndexQuery from '../hooks/useIndexQuery';
 import useQueryString from '../hooks/useQueryString';
-import { setPageAtom, urlAtom } from '../store';
+import { setPageAtom, syncFromUrlAtom, urlAtom } from '../store';
 import type NewsItem from '../types/NewsItem';
 import SearchMonitorContainer from './SearchMonitorContainer';
 
@@ -23,6 +24,8 @@ const ResultsContainer = (): JSX.Element => {
   const urlParams = useAtomValue(urlAtom);
   const queryString = useQueryString(urlParams);
   const setPage = useSetAtom(setPageAtom);
+  const syncFromUrl = useSetAtom(syncFromUrlAtom);
+  usePopState(syncFromUrl);
   const { data, error, isValidating } = useIndexQuery({ keepPreviousData: true, query: queryString });
   const dialogTargetRef = useRef<HTMLDivElement>(null);
   const { scrollTarget, loadingHeaderRef, resultsListRef, onPageChange, isSearching } = useSearchFocusManagement(

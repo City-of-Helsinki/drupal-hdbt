@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import type { JSX, SyntheticEvent } from 'react';
 import useSWR from 'swr';
 import { GhostList } from '@/react/common/GhostList';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagement';
 import Pagination from '@/react/common/Pagination';
@@ -26,8 +27,7 @@ const ResultsContainer = (): JSX.Element => {
   const currentPage = useAtomValue(pageAtom);
 
   const fetcher = async () => {
-    const proxyUrl = drupalSettings?.helfi_react_search?.elastic_proxy_url;
-    const url: string | undefined = proxyUrl;
+    const url = getElasticUrl();
 
     return timeoutFetch(`${url}/${Settings.INDEX}/_search`, {
       method: 'POST',

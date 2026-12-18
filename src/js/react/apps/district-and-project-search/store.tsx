@@ -1,4 +1,5 @@
 import { atom } from 'jotai';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import IndexFields from './enum/IndexFields';
 import Settings from './enum/Settings';
@@ -67,6 +68,10 @@ export const urlUpdateAtom = atom(null, (_get, set, values: URLParams) => {
   window.history.pushState({}, '', newUrl);
 });
 
+export const syncFromUrlAtom = atom(null, (_get, set, searchParams: URLSearchParams) => {
+  set(urlAtom, getParams(searchParams));
+});
+
 export const setPageAtom = atom(null, (get, set, page: string) => {
   const url = get(urlAtom);
   set(urlUpdateAtom, { ...url, page });
@@ -75,8 +80,7 @@ export const setPageAtom = atom(null, (get, set, page: string) => {
 export const pageAtom = atom((get) => Number(get(urlAtom)?.page) || 1);
 
 export const configurationsAtom = atom(async (): Promise<configurations> => {
-  const proxyUrl = drupalSettings?.helfi_react_search.elastic_proxy_url;
-  const url: string | undefined = proxyUrl;
+  const url = getElasticUrl();
 
   const body = JSON.stringify(AGGREGATIONS);
 
