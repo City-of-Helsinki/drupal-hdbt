@@ -1,0 +1,58 @@
+.component--banner--helsinki-near-you {
+  .banner {
+    @include button-palettes('on-light-bg');
+    background-color: $color-suomenlinna;
+  }
+
+  .banner__title:focus {
+    outline-color: var(--color-black-90);
+  }
+
+  .component__container {
+    color: var(--color-black-90);
+  }
+
+  .banner__content-wrapper {
+    width: 100%;
+  }
+}
+
+.helsinki-near-you-search__form {
+  margin-block-start: $spacing;
+}
+
+.helsinki-near-you-search__input {
+  max-width: 588px; // As in designs.
+
+  .hds-text-input__input-wrapper:focus-within .hds-text-input__input:not([readonly]) {
+    --focus-outline-color: var(--color-black-90); // Overrides hds focus color
+  }
+}
+
+
+.helsinki-near-you-search__fields {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-and-half;
+
+  @include breakpoint($breakpoint-m) {
+    gap: $spacing-double;
+  }
+}
+
+.helsinki-near-you-search__submit {
+  max-width: 280px; // As in designs
+}
+
+.helsinki-near-you-search__error {
+  margin-block-start: $spacing-half;
+
+  // The HDS classes set the display, so hide the errors explicitly.
+  &[hidden] {
+    display: none;
+  }
+}
+
+html:not(.js) .helsinki-near-you-search__form {
+  display: none;
+}
