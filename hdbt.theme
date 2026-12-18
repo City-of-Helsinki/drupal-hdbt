@@ -236,6 +236,54 @@ function _hdbt_resolve_ai_search_form_url(string $langcode, array $query = []): 
 }
 
 /**
+ * Resolves the Helsinki near you front page URL for the given language.
+ *
+ * The Helsinki near you page only exists in Finnish, Swedish and English,
+ * so other languages link to the English page.
+ *
+ * @param string $langcode
+ *   The language code.
+ *
+ * @return string
+ *   The Helsinki near you front page URL.
+ */
+function _hdbt_resolve_helsinki_near_you_url(string $langcode): string {
+  $langcode = in_array($langcode, ['fi', 'sv'], TRUE) ? $langcode : 'en';
+
+  $resolver = \Drupal::service(EnvironmentResolverInterface::class);
+  try {
+    $activeEnvironment = $resolver->getActiveEnvironment()->getEnvironmentName();
+    $etusivu = $resolver->getEnvironment(Project::ETUSIVU, $activeEnvironment);
+    return $etusivu->getUrl($langcode) . '/' . match ($langcode) {
+      'fi' => 'helsinki-lahellasi',
+      'sv' => 'helsingfors-nara-dig',
+      default => 'helsinki-near-you',
+    };
+  }
+  catch (\Exception) {
+    // Falls back to production url on failure.
+    return GlobalUrl::HelsinkiNearYouLink->url($langcode);
+  }
+}
+
+/**
+ * Resolves the Helsinki near you results page URL for the given language.
+ *
+ * @param string $langcode
+ *   The language code.
+ *
+ * @return string
+ *   The Helsinki near you results page URL.
+ */
+function _hdbt_resolve_helsinki_near_you_results_url(string $langcode): string {
+  return _hdbt_resolve_helsinki_near_you_url($langcode) . '/' . match ($langcode) {
+    'fi' => 'tulokset',
+    'sv' => 'resultat',
+    default => 'results',
+  };
+}
+
+/**
  * Implements hook_preprocess_HOOK().
  */
 function hdbt_preprocess_page(&$variables): void {
@@ -1000,42 +1048,81 @@ function hdbt_preprocess_paragraph__contact_search(array &$variables): void {
 }
 
 /**
+ * Implements hook_preprocess_paragraph__HOOK().
+ *
+ * @phpstan-param array<string, mixed> $variables
+ */
+function hdbt_preprocess_paragraph__helsinki_near_you(array &$variables): void {
+  /** @var \Drupal\paragraphs\ParagraphInterface $paragraph */
+  $paragraph = $variables['paragraph'];
+  $langcode = $variables['language']->getId();
+
+  $variables['helsinki_near_you_form_url'] = _hdbt_resolve_helsinki_near_you_results_url($langcode);
+  $variables['helsinki_near_you_url'] = _hdbt_resolve_helsinki_near_you_url($langcode);
+
+  $title = $paragraph->hasField('field_near_you_title') ? $paragraph->get('field_near_you_title')->value : NULL;
+  $description = $paragraph->hasField('field_near_you_description') ? $paragraph->get('field_near_you_description')->value : NULL;
+  $variables['helsinki_near_you_title'] = $title ?: t('Helsinki near you', [], ['context' => 'Helsinki near you block']);
+  $variables['helsinki_near_you_description'] = $description ?: t('Type in your address to see services, events and news near you.', [], ['context' => 'Helsinki near you block']);
+
+  // Make the search landmark label and element IDs unique when the page
+  // has more than one Helsinki near you block.
+  [$position, $total] = _hdbt_get_paragraph_position($paragraph, ['field_content', 'field_lower_content']);
+  $variables['helsinki_near_you_id'] = $position > 1 ? 'helsinki-near-you-' . $position : 'helsinki-near-you';
+  $variables['helsinki_near_you_aria_label'] = $total > 1
+    ? t('Helsinki near you @number', ['@number' => $position], ['context' => 'Helsinki near you block'])
+    : t('Helsinki near you', [], ['context' => 'Helsinki near you block']);
+
+  if ($parent = $paragraph->getParentEntity()) {
+    $variables['#cache']['tags'] = Cache::mergeTags(
+      $variables['#cache']['tags'] ?? [],
+      $parent->getCacheTags(),
+    );
+  }
+}
+
+/**
  * Gets the position of a paragraph among same-type siblings in its parent.
  *
  * @param \Drupal\paragraphs\ParagraphInterface $paragraph
  *   The paragraph.
+ * @param string[] $field_names
+ *   Optional parent fields to count the paragraphs from, in page order, for
+ *   example ['field_content', 'field_lower_content']. Defaults to the field
+ *   the paragraph is in.
  *
  * @return int[]
  *   The 1-based position of the paragraph and the total number of paragraphs
- *   of the same type in the parent field. Both are 1 if the parent can't be
+ *   of the same type in the parent fields. Both are 1 if the parent can't be
  *   resolved.
  */
-function _hdbt_get_paragraph_position(ParagraphInterface $paragraph): array {
+function _hdbt_get_paragraph_position(ParagraphInterface $paragraph, array $field_names = []): array {
   $parent = $paragraph->getParentEntity();
   $field_name = $paragraph->get('parent_field_name')->value;
 
-  if (
-    !$parent instanceof ContentEntityInterface ||
-    !$field_name ||
-    !$parent->hasField($field_name)
-  ) {
-    return [1, 1];
-  }
-
-  $items = $parent->get($field_name);
-  if (!$items instanceof EntityReferenceFieldItemListInterface) {
+  if (!$parent instanceof ContentEntityInterface || !$field_name) {
     return [1, 1];
   }
 
   $position = 1;
   $total = 0;
-  foreach ($items->referencedEntities() as $entity) {
-    if ($entity->bundle() !== $paragraph->bundle()) {
+  foreach ($field_names ?: [$field_name] as $name) {
+    if (!$parent->hasField($name)) {
       continue;
     }
-    $total++;
-    if ((int) $entity->id() === (int) $paragraph->id()) {
-      $position = $total;
+    $items = $parent->get($name);
+    if (!$items instanceof EntityReferenceFieldItemListInterface) {
+      continue;
+    }
+
+    foreach ($items->referencedEntities() as $entity) {
+      if ($entity->bundle() !== $paragraph->bundle()) {
+        continue;
+      }
+      $total++;
+      if ((int) $entity->id() === (int) $paragraph->id()) {
+        $position = $total;
+      }
     }
   }
 
