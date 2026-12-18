@@ -37,6 +37,20 @@
 
   .image-viewer__button--show-controls {
     display: inline-flex;
+
+    &:focus {
+      background-color: transparent;
+      outline-offset: -2px;
+    }
+
+    &:focus::after {
+      background: var(--image-viewer-bar-background-color);
+      content: "";
+      height: calc(100% + 6px);
+      position: absolute;
+      width: calc(100% + 6px);
+      z-index: -1;
+    }
   }
 }
 
@@ -168,7 +182,7 @@
 
   &:focus-visible {
     outline: 3px solid $color-white;
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   &[aria-disabled='true'] {
@@ -229,6 +243,10 @@
 .image-viewer__button--previous,
 .image-viewer__button--next {
   border: 2px solid currentColor;
+
+  &:focus {
+    outline-offset: 2px;
+  }
 }
 
 .image-viewer__button--previous::after {
