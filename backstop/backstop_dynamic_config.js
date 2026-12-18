@@ -408,6 +408,13 @@ function getConfig(hostname, protocol, type) {
           selectorExpansion: expandComponents,
         },
         {
+          label: 'DC: Helsinki near you',
+          url: `${protocol}://${hostname}/en/dc-components/dc-helsinki-near-you`,
+          removeSelectors: removeDefault,
+          selectors: ['.component--banner--helsinki-near-you'],
+          selectorExpansion: expandComponents,
+        },
+        {
           label: 'DC: Content cards',
           url: `${protocol}://${hostname}/en/dc-components/dc-content-cards`,
           removeSelectors: removeDefault,
