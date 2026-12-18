@@ -41,44 +41,38 @@ const FormContainer = () => {
   const showCheckboxes = checkBoxKeys.some((key) => employmentSearchIdMap.get(key));
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
-    <form
-      ref={formRef}
-      className='job-search-form'
-      role='search'
-      aria-label={Drupal.t('Open jobs', {}, { context: 'Search landmark name' })}
-      onSubmit={handleSubmit}
-      action={formAction}
-    >
-      <SearchBar formRef={formRef} />
-      <div className='job-search-form__dropdowns'>
-        <div className='job-search-form__dropdowns__upper'>
-          <div className='job-search-form__filter job-search-form__dropdown--upper'>
-            <TaskAreaFilter />
-          </div>
-          <div className='job-search-form__filter job-search-form__dropdown--upper'>
-            <EmploymentFilter />
-          </div>
-        </div>
-      </div>
-      {isFullSearch && (
+    <search aria-label={Drupal.t('Open jobs', {}, { context: 'Search landmark name' })}>
+      <form ref={formRef} className='job-search-form' onSubmit={handleSubmit} action={formAction}>
+        <SearchBar formRef={formRef} />
         <div className='job-search-form__dropdowns'>
           <div className='job-search-form__dropdowns__upper'>
             <div className='job-search-form__filter job-search-form__dropdown--upper'>
-              <LanguageFilter />
+              <TaskAreaFilter />
             </div>
             <div className='job-search-form__filter job-search-form__dropdown--upper'>
-              <AreaFilter />
+              <EmploymentFilter />
             </div>
           </div>
         </div>
-      )}
-      {isFullSearch && showCheckboxes && <CheckBoxFilters />}
-      <Button className='hdbt-search--react__submit-button job-search-form__submit-button' type='submit'>
-        {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
-      </Button>
-      <SelectionsContainer />
-    </form>
+        {isFullSearch && (
+          <div className='job-search-form__dropdowns'>
+            <div className='job-search-form__dropdowns__upper'>
+              <div className='job-search-form__filter job-search-form__dropdown--upper'>
+                <LanguageFilter />
+              </div>
+              <div className='job-search-form__filter job-search-form__dropdown--upper'>
+                <AreaFilter />
+              </div>
+            </div>
+          </div>
+        )}
+        {isFullSearch && showCheckboxes && <CheckBoxFilters />}
+        <Button className='hdbt-search--react__submit-button job-search-form__submit-button' type='submit'>
+          {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
+        </Button>
+        <SelectionsContainer />
+      </form>
+    </search>
   );
 };
 

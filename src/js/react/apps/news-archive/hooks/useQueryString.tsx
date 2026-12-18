@@ -51,12 +51,9 @@ const useQueryString = (urlParams: URLParams): string => {
     });
   }
 
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const query: any = { ...languageFilter };
-
-  if (must.length) {
-    query.bool.must = must;
-  }
+  const query: estypes.QueryDslQueryContainer = {
+    bool: must.length ? { ...languageFilter.bool, must } : languageFilter.bool,
+  };
 
   const result: estypes.SearchRequest = {
     from: size * (page - 1),

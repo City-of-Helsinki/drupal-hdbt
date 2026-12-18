@@ -38,6 +38,14 @@ main {
 }
 
 /**
+ * Render the `search` element as a block in browsers that predate it.
+ */
+
+search {
+  display: block;
+}
+
+/**
  * Correct the font size and margin on `h1` elements within `section` and
  * `article` contexts in Chrome, Firefox, and Safari.
  */

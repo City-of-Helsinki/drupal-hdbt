@@ -77,18 +77,17 @@ const useQueryString = (urlParams: URLParams): string => {
       const projectTerms: object[] = [];
       const { districts } = urlParams;
 
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      Object.keys(districts).forEach((key: any) => {
+      districts.forEach((district) => {
         districtTerms.push({
           term: {
-            [IndexFields.TITLE]: { value: districts[key].toLowerCase(), boost: isProjectFilterSet ? 150 : 1000 },
+            [IndexFields.TITLE]: { value: district.toLowerCase(), boost: isProjectFilterSet ? 150 : 1000 },
           },
         });
         // if project filter is also set, don't boost districts with subdistricts.
         districtTerms.push({
           term: {
             [IndexFields.FIELD_DISTRICT_SUBDISTRICTS_TITLE]: {
-              value: districts[key].toLowerCase(),
+              value: district.toLowerCase(),
               boost: isProjectFilterSet ? 0 : 1000,
             },
           },
@@ -96,14 +95,14 @@ const useQueryString = (urlParams: URLParams): string => {
 
         projectTerms.push({
           term: {
-            [IndexFields.TITLE]: { value: districts[key].toLowerCase(), boost: isProjectFilterSet ? 3000 : 150 },
+            [IndexFields.TITLE]: { value: district.toLowerCase(), boost: isProjectFilterSet ? 3000 : 150 },
           },
         });
         // if project filter is also set, boost projects.
         projectTerms.push({
           term: {
             [IndexFields.FIELD_PROJECT_DISTRICT_TITLE]: {
-              value: districts[key].toLowerCase(),
+              value: district.toLowerCase(),
               boost: isProjectFilterSet ? 3000 : 150,
             },
           },
@@ -116,20 +115,18 @@ const useQueryString = (urlParams: URLParams): string => {
 
     if (urlParams?.project_theme?.length) {
       const { project_theme } = urlParams;
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      Object.keys(project_theme).forEach((key: any) => {
+      project_theme.forEach((theme) => {
         query.function_score.query.bool.should[1].bool.must?.push({
-          term: { [IndexFields.FIELD_PROJECT_THEME_NAME]: { value: project_theme[key].toLowerCase(), boost: 10 } },
+          term: { [IndexFields.FIELD_PROJECT_THEME_NAME]: { value: theme.toLowerCase(), boost: 10 } },
         });
       });
     }
 
     if (urlParams?.project_phase?.length) {
       const { project_phase } = urlParams;
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      Object.keys(project_phase).forEach((key: any) => {
+      project_phase.forEach((phase) => {
         query.function_score.query.bool.should[1].bool.must?.push({
-          term: { [IndexFields.FIELD_PROJECT_PHASE_NAME]: { value: project_phase[key].toLowerCase(), boost: 10 } },
+          term: { [IndexFields.FIELD_PROJECT_PHASE_NAME]: { value: phase.toLowerCase(), boost: 10 } },
         });
       });
     }
@@ -137,10 +134,9 @@ const useQueryString = (urlParams: URLParams): string => {
     if (urlParams?.project_type?.length) {
       const { project_type } = urlParams;
 
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      Object.keys(project_type).forEach((key: any) => {
+      project_type.forEach((type) => {
         query.function_score.query.bool.should[1].bool.must?.push({
-          term: { [IndexFields.FIELD_PROJECT_TYPE_NAME]: { value: project_type[key].toLowerCase(), boost: 10 } },
+          term: { [IndexFields.FIELD_PROJECT_TYPE_NAME]: { value: type.toLowerCase(), boost: 10 } },
         });
       });
     }

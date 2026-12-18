@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type TagType from '@/types/TagType';
@@ -93,6 +93,61 @@ describe('SearchMonitor', () => {
       expect(fetchSpy).toHaveBeenCalledWith('/subscribe', expect.objectContaining({ method: 'POST' })),
     );
     await waitFor(() => expect(getByText('You are almost done subscribing to search alert')).toBeTruthy());
+  });
+
+  test('shows the form again after a subscription when the search changes', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+    const { container, getByText, queryByText, rerender } = render(<Harness />);
+    openDialog(container);
+    await waitFor(() => expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull());
+    fillEmail(container, 'user@example.com');
+    agreeToTerms(container);
+    submit(container);
+    await waitFor(() => expect(getByText('You are almost done subscribing to search alert')).toBeTruthy());
+
+    rerender(<Harness elasticQuery='{"q":2}' />);
+    await waitFor(() => expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull());
+    expect(queryByText('You are almost done subscribing to search alert')).toBeNull();
+  });
+
+  test('shows the form again when the search returns to an already subscribed query', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+    const { container, getByText, queryByText, rerender } = render(<Harness />);
+    openDialog(container);
+    await waitFor(() => expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull());
+    fillEmail(container, 'user@example.com');
+    agreeToTerms(container);
+    submit(container);
+    await waitFor(() => expect(getByText('You are almost done subscribing to search alert')).toBeTruthy());
+
+    rerender(<Harness elasticQuery='{"q":2}' />);
+    rerender(<Harness elasticQuery='{"q":1}' />);
+    await waitFor(() => expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull());
+    expect(queryByText('You are almost done subscribing to search alert')).toBeNull();
+  });
+
+  test('does not show the success view for a search changed while subscribing', async () => {
+    let resolveFetch: (value: { ok: boolean }) => void = () => {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise((resolve) => {
+            resolveFetch = resolve;
+          }),
+      ),
+    );
+    const { container, queryByText, rerender } = render(<Harness />);
+    openDialog(container);
+    await waitFor(() => expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull());
+    fillEmail(container, 'user@example.com');
+    agreeToTerms(container);
+    submit(container);
+
+    rerender(<Harness elasticQuery='{"q":2}' />);
+    await act(async () => resolveFetch({ ok: true }));
+    expect(queryByText('You are almost done subscribing to search alert')).toBeNull();
+    expect(container.querySelector('#hdbt-search__search-monitor__email')).not.toBeNull();
   });
 
   test('shows an error message when the API rejects the subscription', async () => {

@@ -12,7 +12,7 @@ import {
   updateSelectionsInStorage,
 } from '@/react/common/helpers/HDS';
 import { getNameTranslation } from '@/react/common/helpers/ServiceMap';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import type { ServiceMapPlace } from '@/types/ServiceMap';
 import ApiKeys from '../enum/ApiKeys';
 import SearchComponents from '../enum/SearchComponents';
@@ -38,8 +38,7 @@ const FullLocationFilter = memo(() => {
     url.search = locationParams.toString();
     const result: SearchResult = { options: [] };
 
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    const response = await useTimeoutFetch(url.toString());
+    const response = await timeoutFetch(url.toString());
 
     if (response.status !== 200) {
       return result;
@@ -103,7 +102,6 @@ const FullLocationFilter = memo(() => {
 
   return (
     <div className='hdbt-search__filter event-form__filter--location'>
-      {/* @ts-ignore */}
       <Select
         className='hdbt-search__dropdown'
         texts={{
