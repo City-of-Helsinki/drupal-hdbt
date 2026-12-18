@@ -25,12 +25,8 @@ describe('CardPicture', () => {
     expect(container.querySelectorAll('picture source')).toHaveLength(5);
   });
 
-  test('uses imageOverride variants when provided', () => {
-    const { container } = render(
-      <CardPicture imageOverride={{ photographer: 'Ansel', variants: { '1248': '/override.jpg' } }} />,
-    );
-    const img = container.querySelector('img');
-    expect(img?.getAttribute('src')).toBe('/override.jpg');
-    expect(img?.getAttribute('data-photographer')).toBe('Ansel');
+  test('sets the photographer as a data attribute', () => {
+    const { container } = render(<CardPicture imageUrls={imageUrls} photographer='Ansel' />);
+    expect(container.querySelector('img')?.getAttribute('data-photographer')).toBe('Ansel');
   });
 });

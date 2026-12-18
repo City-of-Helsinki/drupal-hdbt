@@ -1,7 +1,6 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501 */
 import { atom } from 'jotai';
-
-declare const ELASTIC_DEV_URL: string | undefined;
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 
 import { stateToURLParams } from '@/react/common/helpers/StateToURLParams';
 import type Result from '@/types/Result';
@@ -15,7 +14,6 @@ import type AggregationItem from './types/AggregationItem';
 import type OptionType from './types/OptionType';
 import type Term from './types/Term';
 
-// Make maps out of bucket responses
 const bucketToMap = (bucket: AggregationItem[]) => {
   const result = new Map();
 
@@ -44,8 +42,7 @@ const booleanParams = [
   SearchComponents.YOUTH_SUMMER_JOBS,
 ];
 
-const getParams = () => {
-  const searchParams = new URLSearchParams(window.location.search);
+const getParams = (searchParams: URLSearchParams = new URLSearchParams(window.location.search)) => {
   const params: { [k: string]: any } = {};
   const entries = searchParams.entries();
   let result = entries.next();
@@ -375,8 +372,68 @@ export const employmentAtom = atom<OptionType[]>([]);
 export const languagesAtom = atom<OptionType[]>([]);
 export const taskAreasAtom = atom<OptionType[]>([]);
 
+type FilterOptions = {
+  areas: OptionType[];
+  employment: OptionType[];
+  languages: OptionType[];
+  taskAreas: OptionType[];
+};
+
+/**
+ * Map URL params to search state, matching the array params to the filter options.
+ */
+const paramsToState = (searchParams: URLSearchParams, options: FilterOptions): SearchStateType => {
+  const state: SearchStateType = { ...defaultSearchState };
+  const keysMap = new Map(
+    Object.entries({
+      [SearchComponents.AREA_FILTER]: options.areas,
+      [SearchComponents.EMPLOYMENT]: options.employment,
+      [SearchComponents.LANGUAGE]: options.languages,
+      [SearchComponents.TASK_AREAS]: options.taskAreas,
+    }),
+  );
+  const params = getParams(searchParams);
+
+  const handleArrayParam = (key: string, value: string[]) => {
+    const values = new Set<OptionType>();
+
+    if (!keysMap.has(key)) {
+      return values;
+    }
+
+    value.forEach((val: string) => {
+      const keyOptions = keysMap.get(key) as OptionType[];
+      const matchedOption = keyOptions.find((option: OptionType) =>
+        Array.isArray(option.value)
+          ? option.value.map((optionValue) => optionValue.toString()).includes(val)
+          : option.value.toString() === val,
+      );
+
+      if (matchedOption) {
+        values.add(matchedOption);
+      }
+    });
+
+    state[key as keyof SearchStateType] = Array.from(values);
+  };
+
+  Object.keys(state).forEach((key) => {
+    if (params[key] && Array.isArray(params[key])) {
+      handleArrayParam(key, params[key]);
+      return;
+    } else if (params[key]) {
+      if (booleanParams.includes(key)) {
+        state[key as keyof SearchStateType] = params[key] === 'true';
+      } else {
+        state[key as keyof SearchStateType] = params[key];
+      }
+    }
+  });
+
+  return state;
+};
+
 export const initializeSearchAtom = atom(null, (get, set, config: Configurations) => {
-  const initialState: SearchStateType = { ...defaultSearchState };
   const configurations = get(configurationsAtom);
 
   if (configurations) {
@@ -392,54 +449,36 @@ export const initializeSearchAtom = atom(null, (get, set, config: Configurations
   const areas = getAreaInfo.map((item: any) => ({ label: item.label, value: item.key }));
   set(areaFilterAtom, areas);
 
-  const keysMap = new Map(
-    Object.entries({
-      [SearchComponents.AREA_FILTER]: areas,
-      [SearchComponents.EMPLOYMENT]: employment,
-      [SearchComponents.LANGUAGE]: languages,
-      [SearchComponents.TASK_AREAS]: taskAreas,
-    }),
-  );
-  const initialParams = getParams();
-
-  const handleArrayParam = (key: string, value: string[]) => {
-    const values = new Set<OptionType>();
-
-    if (!keysMap.has(key)) {
-      return values;
-    }
-
-    value.forEach((val: string) => {
-      const options = keysMap.get(key) as OptionType[];
-      const matchedOption = options.find((option: OptionType) =>
-        Array.isArray(option.value)
-          ? option.value.map((optionValue) => optionValue.toString()).includes(val)
-          : option.value.toString() === val,
-      );
-
-      if (matchedOption) {
-        values.add(matchedOption);
-      }
-    });
-
-    initialState[key as keyof SearchStateType] = Array.from(values);
-  };
-
-  Object.keys(initialState).forEach((key) => {
-    if (initialParams[key] && Array.isArray(initialParams[key])) {
-      handleArrayParam(key, initialParams[key]);
-      return;
-    } else if (initialParams[key]) {
-      if (booleanParams.includes(key)) {
-        initialState[key as keyof SearchStateType] = initialParams[key] === 'true';
-      } else {
-        initialState[key as keyof SearchStateType] = initialParams[key];
-      }
-    }
+  const initialState = paramsToState(new URLSearchParams(window.location.search), {
+    areas,
+    employment,
+    languages,
+    taskAreas,
   });
   set(searchStateAtom, initialState);
   set(submittedStateAtom, initialState);
   set(configurationsAtom, config);
+});
+
+export const syncFromUrlAtom = atom(null, (get, set, searchParams: URLSearchParams) => {
+  if (!get(configurationsAtom)) {
+    return;
+  }
+
+  const state = paramsToState(searchParams, {
+    areas: get(areaFilterAtom),
+    employment: get(employmentAtom),
+    languages: get(languagesAtom),
+    taskAreas: get(taskAreasAtom),
+  });
+
+  if (state[SearchComponents.KEYWORD] !== get(getKeywordAtom)) {
+    set(keywordResetCountAtom, (count) => count + 1);
+  }
+
+  set(searchStateAtom, state);
+  set(submittedStateAtom, state);
+  set(deferFocusAtom, true);
 });
 
 export const employmentTagColorAtom = atom((get) => {
@@ -479,9 +518,4 @@ export const getEmploymentSearchIdMap = atom((get) => {
 
 export const monitorSubmittedAtom = atom(false);
 
-const getElasticUrl = () => {
-  const devUrl = typeof ELASTIC_DEV_URL !== 'undefined' ? ELASTIC_DEV_URL : '';
-
-  return devUrl || drupalSettings?.helfi_react_search?.elastic_proxy_url || '';
-};
 export const getElasticUrlAtom = atom(getElasticUrl());
