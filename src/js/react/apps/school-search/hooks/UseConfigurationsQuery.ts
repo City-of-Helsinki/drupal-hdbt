@@ -34,6 +34,7 @@ const UseConfigurationsQuery = () => {
   const { data, error } = useSWR('configurations', fetcher, {
     revalidateOnFocus: false,
     revalidateIfStale: false,
+    revalidateOnReconnect: false,
     suspense: true,
   });
 
