@@ -404,6 +404,16 @@ contact-search-block-form-validation:
     - core/drupal
     - core/once
 
+helsinki-near-you-search-validation:
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  js:
+    dist/js/helsinkiNearYouSearchValidation.min.js: {
+      minified: true
+    }
+  dependencies:
+    - core/drupal
+    - core/once
+
 search-suggestions:
   version: HELFI_DEPLOYMENT_IDENTIFIER
   js:

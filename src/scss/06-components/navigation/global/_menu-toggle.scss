@@ -66,6 +66,14 @@
   display: none;
 }
 
+// The JS menu scrolls inside its panels. The fallback menu has no panels,
+// so let the dropdown content scroll instead.
+#menu:not([data-js]) ~ * .nav-toggle-dropdown--menu .nav-toggle-dropdown__content {
+  @include breakpoint(max-width $breakpoint-l) {
+    overflow-y: auto;
+  }
+}
+
 // What should happen when menu is opened
 #menu:not([data-js]):target,
 #menu[data-target='true'] {

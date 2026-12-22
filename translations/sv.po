@@ -2278,3 +2278,39 @@ msgstr "Sökning av kontaktuppgifter"
 msgctxt "Contact search block, no javascript"
 msgid "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."
 msgstr "använder JavaScript. Din webbläsare stöder inte JavaScript eller det är inaktiverad. Kontrollera webbläsarens inställningar och försök igen."
+
+msgctxt "Helsinki near you block"
+msgid "Helsinki near you"
+msgstr "Helsingfors nära dig"
+
+msgctxt "Helsinki near you block"
+msgid "Helsinki near you @number"
+msgstr "Helsingfors nära dig @number"
+
+msgctxt "Helsinki near you block"
+msgid "Type in your address to see services, events and news near you."
+msgstr "Skriv din adress och hitta tjänster, evenemang och nyheter nära dig."
+
+msgctxt "Helsinki near you block"
+msgid "Street address"
+msgstr "Gatuadress"
+
+msgctxt "Helsinki near you block"
+msgid "For example, Kotikatu 1"
+msgstr "T.ex. Hemgatan 1"
+
+msgctxt "Helsinki near you block"
+msgid "Search"
+msgstr "Sök"
+
+msgctxt "Helsinki near you block"
+msgid "Street address is required."
+msgstr "Gatuadress krävs."
+
+msgctxt "Helsinki near you block, no javascript"
+msgid "Helsinki near you"
+msgstr "Helsingfors nära dig"
+
+msgctxt "Helsinki near you block, no javascript"
+msgid "requires JavaScript. Your browser doesn't support JavaScript or it is disabled. Please check your browser settings and try again."
+msgstr "använder JavaScript. Din webbläsare stöder inte JavaScript eller det är inaktiverad. Kontrollera webbläsarens inställningar och försök igen."
