@@ -3,7 +3,7 @@ import ExternalLink from './ExternalLink';
 
 declare global {
   interface Window {
-    hdsCookieConsentClickEvent: (event: Event, element: HTMLElement) => void;
+    hdsCookieConsentClickEvent?: (event: Event, element: HTMLElement) => void;
   }
 }
 

@@ -1,17 +1,17 @@
+import type { estypes } from '@elastic/elasticsearch';
 import IndexFields from '../enum/IndexFields';
 
 // Filter by current language
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-export const languageFilter: any = {
+export const languageFilter: estypes.QueryDslQueryContainer = {
   term: { [`${IndexFields.LANGUAGE}`]: window.drupalSettings.path.currentLanguage || 'fi' },
 };
 
 // Filter out taxonomy terms
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-export const nodeFilter: any = { terms: { [IndexFields.CONTENT_TYPE]: ['project', 'district'] } };
+export const nodeFilter: estypes.QueryDslQueryContainer = {
+  terms: { [IndexFields.CONTENT_TYPE]: ['project', 'district'] },
+};
 
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-export const sortOptions: any = {
+export const sortOptions: Record<string, estypes.SortOptions> = {
   most_relevant: { _score: { order: 'desc' }, [`${IndexFields.TITLE}`]: { order: 'asc' } },
   asc: { [`${IndexFields.TITLE}`]: { order: 'asc' } },
   desc: { [`${IndexFields.TITLE}`]: { order: 'desc' } },

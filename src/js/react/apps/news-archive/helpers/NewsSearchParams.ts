@@ -20,10 +20,8 @@ class NewsSearchParams extends URLSearchParams {
       const matchedKey = arrayKeys.find((stateKey) => key.includes(stateKey));
 
       if (matchedKey) {
-        arrayValues?.[matchedKey]?.length
-          ? arrayValues[matchedKey].push(value)
-          : // biome-ignore lint/suspicious/noAssignInExpressions: @todo UHF-12501
-            (arrayValues[matchedKey] = [value]);
+        arrayValues[matchedKey] ??= [];
+        arrayValues[matchedKey].push(value);
       } else {
         this.set(key, value);
       }

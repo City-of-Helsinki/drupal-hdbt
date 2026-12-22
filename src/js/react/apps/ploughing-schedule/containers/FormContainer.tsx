@@ -38,8 +38,9 @@ const FormContainer = ({ initialParams }: { initialParams?: SearchParams | null 
           }
 
           const hits = data?.hits?.hits ?? [];
-          // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-          const streetNames: SuggestionItemType[] = hits.map((hit: any) => ({ value: hit.fields.street_name[0] }));
+          const streetNames: SuggestionItemType[] = hits.map((hit: { fields: { street_name: string[] } }) => ({
+            value: hit.fields.street_name[0],
+          }));
 
           return streetNames.filter(
             (item, itemIndex, self) => itemIndex === self.findIndex((curr) => curr.value === item.value),
@@ -88,41 +89,36 @@ const FormContainer = ({ initialParams }: { initialParams?: SearchParams | null 
   });
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: We use form with role for now
-    <form
-      ref={formRef}
-      className='hdbt-search--react__form-container'
-      role='search'
-      aria-labelledby={headingId}
-      onSubmit={onSubmit}
-    >
-      <h2 id={headingId} className='hdbt-search--react__form-title'>
-        {Drupal.t('See the ploughing schedule', {}, { context: 'Ploughing schedule: Form title / submit' })}
-      </h2>
-      <p className='hdbt-search--react__form-description'>
-        {Drupal.t(
-          "Enter the name of your street to see an estimate of the street's ploughing schedule.",
-          {},
-          { context: 'Ploughing schedule: Form description' },
-        )}
-      </p>
-      <Search
-        {...props}
-        onSearch={handleSearch}
-        onSend={handleSend}
-        onChange={(e) => {
-          if (!e.target.value && !e.nativeEvent) return;
-          handleChange(e.target.value);
-        }}
-        value={address}
-      />
-      <Button
-        className='hdbt-search--react__submit-button hdbt-search--ploughing-schedule__submit-button'
-        type='submit'
-      >
-        {Drupal.t('See the ploughing schedule', {}, { context: 'Ploughing schedule: Form title / submit' })}
-      </Button>
-    </form>
+    <search aria-labelledby={headingId}>
+      <form ref={formRef} className='hdbt-search--react__form-container' onSubmit={onSubmit}>
+        <h2 id={headingId} className='hdbt-search--react__form-title'>
+          {Drupal.t('See the ploughing schedule', {}, { context: 'Ploughing schedule: Form title / submit' })}
+        </h2>
+        <p className='hdbt-search--react__form-description'>
+          {Drupal.t(
+            "Enter the name of your street to see an estimate of the street's ploughing schedule.",
+            {},
+            { context: 'Ploughing schedule: Form description' },
+          )}
+        </p>
+        <Search
+          {...props}
+          onSearch={handleSearch}
+          onSend={handleSend}
+          onChange={(e) => {
+            if (!e.target.value && !e.nativeEvent) return;
+            handleChange(e.target.value);
+          }}
+          value={address}
+        />
+        <Button
+          className='hdbt-search--react__submit-button hdbt-search--ploughing-schedule__submit-button'
+          type='submit'
+        >
+          {Drupal.t('See the ploughing schedule', {}, { context: 'Ploughing schedule: Form title / submit' })}
+        </Button>
+      </form>
+    </search>
   );
 };
 

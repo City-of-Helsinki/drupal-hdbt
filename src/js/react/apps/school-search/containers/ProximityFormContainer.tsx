@@ -34,47 +34,41 @@ const ProximityFormContainer = () => {
   };
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
-    <form
-      ref={formRef}
-      className='hdbt-search--react__form-container'
-      role='search'
-      aria-labelledby={headingId}
-      onSubmit={onSubmit}
-      onKeyDown={handleKeyDown}
-    >
-      <h3 id={headingId}>
-        {Drupal.t('Search for your local school', {}, { context: 'School search: local search title' })}
-      </h3>
-      <p className='hdbt-search--react__form-description'>
-        {Drupal.t(
-          "Your child's primary comprehensive school, i.e., the local school, is assigned based on the child's home address. You can search for Finnish- and Swedish-language comprehensive schools.",
-          {},
-          { context: 'School search: local search description' },
-        )}
-      </p>
-      <AddressSearch
-        error={addressError}
-        errorText={Drupal.t(
-          'Address not found. Please check that the address you have entered is correct. The search function suggests alternatives as you start typing.',
-          {},
-          { context: 'Address search error message' },
-        )}
-        className='hdbt-search__filter'
-        value={keyword || ''}
-        id='keyword'
-        onChange={(value: string) => setKeyword(value)}
-        onSubmit={(value: string) => handleAddressSubmit(value, setKeyword)}
-        texts={{
-          ...defaultAddressSearchTexts,
-          label: Drupal.t("The child's home address", {}, { context: 'School search: input label' }),
-        }}
-        visibleSuggestions={5}
-      />
-      <Button className='hdbt-search--react__submit-button' type='submit'>
-        {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
-      </Button>
-    </form>
+    <search aria-labelledby={headingId}>
+      <form ref={formRef} className='hdbt-search--react__form-container' onSubmit={onSubmit} onKeyDown={handleKeyDown}>
+        <h3 id={headingId}>
+          {Drupal.t('Search for your local school', {}, { context: 'School search: local search title' })}
+        </h3>
+        <p className='hdbt-search--react__form-description'>
+          {Drupal.t(
+            "Your child's primary comprehensive school, i.e., the local school, is assigned based on the child's home address. You can search for Finnish- and Swedish-language comprehensive schools.",
+            {},
+            { context: 'School search: local search description' },
+          )}
+        </p>
+        <AddressSearch
+          error={addressError}
+          errorText={Drupal.t(
+            'Address not found. Please check that the address you have entered is correct. The search function suggests alternatives as you start typing.',
+            {},
+            { context: 'Address search error message' },
+          )}
+          className='hdbt-search__filter'
+          value={keyword || ''}
+          id='keyword'
+          onChange={(value: string) => setKeyword(value)}
+          onSubmit={(value: string) => handleAddressSubmit(value, setKeyword)}
+          texts={{
+            ...defaultAddressSearchTexts,
+            label: Drupal.t("The child's home address", {}, { context: 'School search: input label' }),
+          }}
+          visibleSuggestions={5}
+        />
+        <Button className='hdbt-search--react__submit-button' type='submit'>
+          {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
+        </Button>
+      </form>
+    </search>
   );
 };
 

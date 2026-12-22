@@ -10,22 +10,28 @@ import ResultsError from '@/react/common/ResultsError';
 import ResultsHeader from '@/react/common/ResultsHeader';
 import ResultsMap from '@/react/common/ResultsMap';
 import TabList from '@/react/common/TabList';
+import type { AggregationItem } from '@/types/Aggregation';
 import type Result from '@/types/Result';
 import AppSettings from '../enum/AppSettings';
 import { paramsAtom } from '../store';
 import type { School } from '../types/School';
 import ResultCard from './ResultCard';
 
+type ResultsData = {
+  addressError?: boolean;
+  addressName?: string;
+  aggregations?: { ids?: { buckets: AggregationItem[] } };
+  hits?: { hits: Result<School>[]; total: { value: number } };
+};
+
 type ResultsListProps = {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  data: any;
+  data?: ResultsData | null;
   error: string | Error;
   isLoading: boolean;
   isValidating: boolean;
   page?: number;
   queryString: string;
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  updatePage: Function;
+  updatePage: (page: number) => void;
 };
 
 const ResultsList = ({ data, error, isLoading, isValidating, page, queryString, updatePage }: ResultsListProps) => {

@@ -1,7 +1,7 @@
 import { useAtomValue } from 'jotai';
 import useSWR from 'swr';
 import type { PublicConfiguration } from 'swr/_internal';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import Global from '../enum/Global';
 import { getElasticUrlAtom } from '../store';
 
@@ -28,8 +28,7 @@ const useIndexQuery = ({ debug, query, multi, key, ...rest }: useIndexQueryProps
       console.warn('Executing request with props: ', { debug, query, multi });
     }
 
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    return useTimeoutFetch(`${url}/${index}/${endpoint}`, {
+    return timeoutFetch(`${url}/${index}/${endpoint}`, {
       method: 'POST',
       headers: { 'Content-Type': contentType },
       body: query,

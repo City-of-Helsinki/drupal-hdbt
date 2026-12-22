@@ -1,13 +1,11 @@
 import ApiKeys from '../enum/ApiKeys';
 import { TargetGroups } from '../enum/TargetGroups';
 import type OptionType from '../types/OptionType';
-import type { TargetGroup } from '../types/TargetGroup';
 
 export const targetGroupsToParams = (selectedGroups: OptionType[]) => {
   const result = selectedGroups.reduce(
     (targetGroups: [string[], string[]], group: OptionType) => {
-      // @ts-expect-error
-      const target: TargetGroup = TargetGroups[group.value];
+      const target = TargetGroups[group.value];
       if (target.ids) {
         targetGroups[0] = targetGroups[0].concat(target.ids);
       }

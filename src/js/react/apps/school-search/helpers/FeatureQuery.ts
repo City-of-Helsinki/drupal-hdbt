@@ -1,19 +1,18 @@
+import type { estypes } from '@elastic/elasticsearch';
 import type BooleanQuery from '@/types/BooleanQuery';
 import AppSettings from '../enum/AppSettings';
 import IndexFields from '../enum/IndexFields';
 import type SearchParams from '../types/SearchParams';
 
 // Filter by current language
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-export const languageFilter: any = {
+export const languageFilter: estypes.QueryDslQueryContainer = {
   term: { [`${IndexFields.LANGUAGE}`]: window.drupalSettings.path.currentLanguage || 'fi' },
 };
 
 const getCheckBoxFilters = (params: SearchParams) => {
   const languageKeys = ['finnish_education', 'swedish_education', 'english_education'];
   const gradeKeys = ['grades_1_6', 'grades_1_9', 'grades_7_9'];
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const query: any = [];
+  const query: estypes.QueryDslQueryContainer[] = [];
 
   [languageKeys, gradeKeys].forEach((keys) => {
     const hits: string[] = [];
@@ -37,17 +36,12 @@ const getCheckBoxFilters = (params: SearchParams) => {
   return query;
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-const getDropdownFilters = (filterValues: any, indexField: string) => {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const filters: any = [{ bool: { minimum_should_match: 1, should: [] } }];
-
-  filterValues.forEach((ontologywordId: string) => {
-    filters[0].bool.should.push({ term: { [indexField]: ontologywordId } });
-  });
-
-  return filters;
-};
+const getDropdownFilter = (filterValues: string[], indexField: string): estypes.QueryDslQueryContainer => ({
+  bool: {
+    minimum_should_match: 1,
+    should: filterValues.map((ontologywordId) => ({ term: { [indexField]: ontologywordId } })),
+  },
+});
 
 // Base aggregations
 export const AGGREGATIONS = {
@@ -77,53 +71,30 @@ const getQueryString = (params: SearchParams, page: number) => {
     query.bool.minimum_should_match = 1;
   }
 
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const checkBoxFilters: any = getCheckBoxFilters(params);
+  const checkBoxFilters = getCheckBoxFilters(params);
   if (checkBoxFilters.length) {
     query.bool.must = [{ nested: { path: 'additional_filters', query: { bool: { must: checkBoxFilters } } } }];
   }
 
-  if (a1?.length) {
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    const dropdownFilters: any = getDropdownFilters(a1, 'ontologyword_ids');
-    query.bool.must?.push(...dropdownFilters);
-  }
+  const dropdownFilters: [string[] | undefined, string][] = [
+    [a1, 'ontologyword_ids'],
+    [a2, 'ontologyword_ids'],
+    [b1, 'ontologyword_ids'],
+    [b2, 'ontologyword_ids'],
+    [weighted_education, 'ontologyword_details_clarifications'],
+    [bilingual_education, 'ontologyword_ids'],
+  ];
 
-  if (a2?.length) {
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    const dropdownFilters: any = getDropdownFilters(a2, 'ontologyword_ids');
-    query.bool.must?.push(...dropdownFilters);
-  }
+  dropdownFilters.forEach(([values, indexField]) => {
+    if (values?.length) {
+      query.bool.must?.push(getDropdownFilter(values, indexField));
+    }
+  });
 
-  if (b1?.length) {
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    const dropdownFilters: any = getDropdownFilters(b1, 'ontologyword_ids');
-    query.bool.must?.push(...dropdownFilters);
-  }
-
-  if (b2?.length) {
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    const dropdownFilters: any = getDropdownFilters(b2, 'ontologyword_ids');
-    query.bool.must?.push(...dropdownFilters);
-  }
-
-  if (weighted_education?.length) {
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    const dropdownFilters: any = getDropdownFilters(weighted_education, 'ontologyword_details_clarifications');
-    query.bool.must?.push(...dropdownFilters);
-  }
-
-  if (bilingual_education?.length) {
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    const dropdownFilters: any = getDropdownFilters(bilingual_education, 'ontologyword_ids');
-    query.bool.must?.push(...dropdownFilters);
-  }
-
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const sort: any[] = [{ 'name.keyword': 'asc' }];
+  const sort: estypes.SortCombinations[] = [{ 'name.keyword': 'asc' }];
 
   if (keyword?.length) {
-    sort.unshift({ _score: 'desc' });
+    sort.unshift({ _score: { order: 'desc' } });
   }
 
   return JSON.stringify({

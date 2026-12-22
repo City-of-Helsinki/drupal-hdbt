@@ -2,7 +2,7 @@ import { useAtomValue } from 'jotai';
 import useSWR from 'swr';
 import getNameTranslation from '@/react/common/helpers/ServiceMap';
 import { getAddresses, getAddressUrls, getLocationsUrl, parseCoordinates } from '@/react/common/helpers/SubQueries';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import AppSettings from '../enum/AppSettings';
 import getQueryString from '../helpers/ProximityQuery';
 import { configurationsAtom } from '../store';
@@ -25,8 +25,7 @@ const UseProximityQuery = (params: SearchParams) => {
 
     if (home_address) {
       let addresses = await getAddresses(getAddressUrls(home_address));
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      addresses = addresses.filter((_address: any) => _address.results.length);
+      addresses = addresses.filter((_address) => _address.results.length);
 
       if (addresses.length) {
         resolvedName = getNameTranslation(addresses[0].results[0].name, drupalSettings.path.currentLanguage);
@@ -50,8 +49,7 @@ const UseProximityQuery = (params: SearchParams) => {
       ids = locationsData.results.flatMap((result: Result) => result.units ?? []);
     }
 
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    const result = await useTimeoutFetch(`${baseUrl}/${index}/_search`, {
+    const result = await timeoutFetch(`${baseUrl}/${index}/_search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: getQueryString(ids, coordinates, page, sv_only),

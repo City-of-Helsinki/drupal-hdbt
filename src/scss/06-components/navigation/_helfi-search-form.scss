@@ -12,8 +12,8 @@ $-search-button-min-height: 56px;
   }
 }
 
-// Hide search form if js is disabled
-html:not(.js) .helfi-search__form {
+// Hide the search landmark and its form if js is disabled
+html:not(.js) .helfi-search {
   display: none;
 }
 

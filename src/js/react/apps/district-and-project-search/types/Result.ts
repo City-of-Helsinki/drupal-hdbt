@@ -1,10 +1,4 @@
-type Result = {
-  _index: string;
-  _type: string;
-  _id: string;
-  _score: number;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  _source: any;
+export type ResultSource = {
   content_type: string[];
   field_district_image_alt?: string[];
   field_district_search_metatags?: string[];
@@ -27,5 +21,7 @@ type Result = {
   title: string[];
   url: string[];
 };
+
+type Result = ResultSource & { _index: string; _type: string; _id: string; _score: number; _source: ResultSource };
 
 export default Result;
