@@ -166,3 +166,7 @@ export default class LocalStorageManager {
     }
   }
 }
+
+((Drupal) => {
+  Drupal.LocalStorageManager = LocalStorageManager;
+})(Drupal);
