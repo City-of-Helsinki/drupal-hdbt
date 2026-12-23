@@ -52,6 +52,7 @@ closable-announcements:
   dependencies:
     - core/drupal
     - core/drupalSettings
+    - hdbt/localstorage-manager
 
 closable-surveys:
   version: HELFI_DEPLOYMENT_IDENTIFIER
@@ -63,6 +64,7 @@ closable-surveys:
     - core/drupal
     - core/drupalSettings
     - hdbt/focus-trap
+    - hdbt/localstorage-manager
 
 color-palette:
   version: HELFI_DEPLOYMENT_IDENTIFIER
@@ -170,6 +172,9 @@ hide-announcements:
     dist/js/hideAnnouncements.min.js: {
       minified: true
     }
+  dependencies:
+    - core/drupal
+    - hdbt/localstorage-manager
 
 hyphenopoly:
   version: HELFI_DEPLOYMENT_IDENTIFIER
@@ -259,6 +264,17 @@ liftup-with-image:
       }
   dependencies:
     - hdbt/global-styling
+
+localstorage-manager:
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  aggregate_target:
+    js: true
+  js:
+    dist/js/localStorageManager.min.js: {
+      minified: true
+    }
+  dependencies:
+    - core/drupal
 
 maternity-and-child-health-clinic-search:
   version: HELFI_DEPLOYMENT_IDENTIFIER

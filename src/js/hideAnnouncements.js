@@ -1,5 +1,3 @@
-import LocalStorageManager from './localStorageManager';
-
 /**
  * Hide announcements that have been hidden by the user.
  *
@@ -14,7 +12,7 @@ import LocalStorageManager from './localStorageManager';
  *    hidden by the user and removes them from the document as soon as they are
  *    added. This should be instant enough to avoid a flickering effect.
  */
-(() => {
+((Drupal, LocalStorageManager) => {
   const announcementContainerSelector = '[data-hdbt-selector="announcements"]';
   const storageManager = new LocalStorageManager('helfi-settings');
   let announcementContainerNode = null;
@@ -82,4 +80,4 @@ import LocalStorageManager from './localStorageManager';
   // is added to the document.
   const announcementContainerObserver = new MutationObserver(announcementContainerAddedListener);
   announcementContainerObserver.observe(document, { childList: true, subtree: true });
-})();
+})(Drupal, Drupal.LocalStorageManager);
