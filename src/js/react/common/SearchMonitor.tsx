@@ -92,7 +92,6 @@ function useNotificationMethod(enabledMethods: NotificationMethod[]) {
  * @param status - The response status, or null when no response was received.
  */
 const getSubmitErrorMessage = (status: number | null): string => {
-  // No response, or the service or a service it needs is down.
   if (status === null || [502, 503, 504].includes(status)) {
     return Drupal.t(
       'The search alert service is temporarily unavailable. Please try again later.',
@@ -228,7 +227,6 @@ const SearchMonitor = ({
       setSubmittedQuery(elasticQuery);
       setErrorMessages([]);
     } catch {
-      // The request did not get a response, e.g. the network is down.
       setErrorMessages([]);
       setSubmitError(getSubmitErrorMessage(null));
     } finally {
