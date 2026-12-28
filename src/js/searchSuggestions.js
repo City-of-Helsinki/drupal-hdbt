@@ -11,6 +11,8 @@
     return suggestionsByLang[lang];
   }
 
+  const ACTIVE_CLASS = 'hdbt-search-suggestions__option--active';
+
   Drupal.behaviors.hdbtSearchSuggestions = {
     attach(context) {
       once('hdbt-search-suggestions', '[data-search-suggestions]', context).forEach((input) => {
@@ -22,66 +24,100 @@
         // not the whole dropdown/form.
         const boundary = input.parentElement || form;
 
-        const list = document.createElement('ul');
+        const list = document.createElement('div');
         list.id = `${input.id}-suggestions`;
         list.className = 'hdbt-search-suggestions';
         list.hidden = true;
-        list.setAttribute('role', 'group');
+        list.setAttribute('role', 'listbox');
         list.setAttribute(
           'aria-label',
           Drupal.t('Search suggestions', {}, { context: 'Accessible label for the search suggestions list' }),
         );
         anchor.insertAdjacentElement('afterend', list);
 
-        // Let assistive tech know the input opens a popup, and reflect
-        // whether it's currently open.
-        input.setAttribute('aria-haspopup', 'true');
+        // Combobox pattern: focus stays in the input, the arrow keys move a
+        // highlight through the options and the highlighted option is exposed
+        // to assistive tech with aria-activedescendant. aria-expanded is only
+        // valid on the input because it is a combobox.
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-autocomplete', 'none');
         input.setAttribute('aria-controls', list.id);
         input.setAttribute('aria-expanded', 'false');
 
+        let activeIndex = -1;
+        const getOptions = () => list.querySelectorAll('[role="option"]');
+
+        const setActive = (index) => {
+          const options = getOptions();
+          options.forEach((option, i) => {
+            const active = i === index;
+            option.classList.toggle(ACTIVE_CLASS, active);
+            option.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          activeIndex = options[index] ? index : -1;
+
+          if (activeIndex >= 0) {
+            input.setAttribute('aria-activedescendant', options[activeIndex].id);
+            options[activeIndex].scrollIntoView({ block: 'nearest' });
+          } else {
+            input.removeAttribute('aria-activedescendant');
+          }
+        };
+
         const close = () => {
+          setActive(-1);
           list.hidden = true;
           list.innerHTML = '';
           input.setAttribute('aria-expanded', 'false');
         };
 
-        // Clicking blank space in the list (not a suggestion, not the
-        // scrollbar) closes it, so it doesn't stay open over whatever
-        // is behind it.
+        const select = (term) => {
+          input.value = term;
+          close();
+          form.requestSubmit();
+        };
+
         list.addEventListener('mousedown', (event) => {
+          // Keep focus in the input even when the list is clicked.
+          event.preventDefault();
+          // Clicking blank space in the list (not an option, not the
+          // scrollbar) closes it, so it doesn't stay open over whatever
+          // is behind it.
           const clickedScrollbar = event.target === list && event.offsetX >= list.clientWidth;
-          if (!clickedScrollbar && !event.target.closest('button')) {
+          if (!clickedScrollbar && !event.target.closest('[role="option"]')) {
             close();
           }
         });
 
         const open = (suggestions) => {
+          setActive(-1);
           list.innerHTML = '';
           if (!suggestions.length) {
             close();
             return;
           }
-          suggestions.forEach(({ term }) => {
-            const item = document.createElement('li');
-            const button = document.createElement('button');
-            item.className = 'hdbt-search-suggestions__option';
-            button.type = 'button';
-            button.className = 'hdbt-search-suggestions__option__button';
-            button.textContent = term;
-            button.addEventListener('click', () => {
-              input.value = term;
-              close();
-              form.requestSubmit();
-            });
-            item.appendChild(button);
-            list.appendChild(item);
+          suggestions.forEach(({ term }, index) => {
+            const option = document.createElement('div');
+            option.id = `${list.id}-option-${index}`;
+            option.className = 'hdbt-search-suggestions__option';
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            option.textContent = term;
+            option.addEventListener('click', () => select(term));
+            list.appendChild(option);
           });
           list.hidden = false;
           input.setAttribute('aria-expanded', 'true');
         };
 
         const showSuggestions = () => {
-          fetchSuggestions(drupalSettings.path?.currentLanguage || 'en').then(open);
+          fetchSuggestions(drupalSettings.path?.currentLanguage || 'en').then((suggestions) => {
+            // The first fetch is async: don't open if the user has typed or
+            // left the field while it was loading.
+            if (input.value === '' && document.activeElement === input) {
+              open(suggestions);
+            }
+          });
         };
 
         // Suggestions are not autocomplete dropdown: they only make sense
@@ -100,6 +136,42 @@
             close();
           }
         });
+
+        // Arrow keys and Enter on the input. Listen in the capture phase on
+        // the form so this runs before the input's inline onkeydown, which
+        // would otherwise submit the form on Enter before the highlighted
+        // option is picked.
+        form.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.target !== input) return;
+
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              if (list.hidden) {
+                if (input.value === '') showSuggestions();
+                return;
+              }
+              const count = getOptions().length;
+              if (!count) return;
+              if (event.key === 'ArrowDown') {
+                setActive((activeIndex + 1) % count);
+              } else {
+                setActive(activeIndex <= 0 ? count - 1 : activeIndex - 1);
+              }
+              return;
+            }
+
+            if (event.key === 'Enter' && !list.hidden && activeIndex >= 0) {
+              const option = getOptions()[activeIndex];
+              if (!option) return;
+              event.preventDefault();
+              event.stopPropagation();
+              option.click();
+            }
+          },
+          true,
+        );
 
         // Escape closes just the suggestions. Stop it from bubbling further
         // so it doesn't also close the enclosing dropdown on the same key
