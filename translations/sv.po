@@ -2070,6 +2070,10 @@ msgid "Page in summary"
 msgstr "Kortversion"
 
 msgctxt "AI Summary"
+msgid "Article in summary"
+msgstr "Kortversion"
+
+msgctxt "AI Summary"
 msgid "Open more information on the summary"
 msgstr "Visa mer information om sammanfattningen"
 
