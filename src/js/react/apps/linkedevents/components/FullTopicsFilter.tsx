@@ -8,7 +8,7 @@ import LinkedEvents from '@/react/common/enum/LinkedEvents';
 import { getCurrentLanguage } from '@/react/common/helpers/GetCurrentLanguage';
 import { clearAllSelectionsFromStorage, updateSelectionsInStorage } from '@/react/common/helpers/HDS';
 import getNameTranslation from '@/react/common/helpers/ServiceMap';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import type { LinkedEventsTopic } from '@/types/LinkedEvents';
 import ApiKeys from '../enum/ApiKeys';
 import SearchComponents from '../enum/SearchComponents';
@@ -31,8 +31,7 @@ const FullTopicsFilter = memo(() => {
     url.search = locationParams.toString();
     const result: SearchResult = { options: [] };
 
-    // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-    const response = await useTimeoutFetch(url.toString());
+    const response = await timeoutFetch(url.toString());
 
     if (response.status !== 200) {
       return result;
@@ -56,10 +55,7 @@ const FullTopicsFilter = memo(() => {
   const onChange = (selectedOptions: OptionType[], clickedOption?: OptionType) => {
     setTopicsFilter(selectedOptions);
     updateParams({
-      [ApiKeys.KEYWORDS]: selectedOptions
-        // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-        .map((topic: any) => topic.value)
-        .join(','),
+      [ApiKeys.KEYWORDS]: selectedOptions.map((topic) => topic.value).join(','),
     });
 
     storage.updateAllOptions((option, _group, _groupindex) => ({
@@ -100,7 +96,6 @@ const FullTopicsFilter = memo(() => {
 
   return (
     <div className='hdbt-search__filter event-form__filter--topics'>
-      {/* @ts-ignore */}
       <Select
         className='hdbt-search__dropdown'
         texts={{

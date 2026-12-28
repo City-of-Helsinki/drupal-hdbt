@@ -1,6 +1,7 @@
 import type { estypes } from '@elastic/elasticsearch';
 import { useMemo } from 'react';
 import useSWR from 'swr';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 import { getFetcher } from '../helpers/Fetcher';
 import type { MapResult } from '../helpers/KarttaUrl';
 import type VehicleRemoval from '../types/VehicleRemoval';
@@ -9,7 +10,9 @@ import useVehicleRemovalQuery from './useVehicleRemovalQuery';
 // About 300 notice numbers fit into a kartta.hel.fi URL
 export const MAP_FETCH_SIZE = 300;
 
-type MapSource = Pick<VehicleRemoval, 'notice_number' | 'map_url'>;
+type MapSource = {
+  [K in keyof Pick<VehicleRemoval, 'notice_number' | 'map_url'>]: VehicleRemoval[K] | VehicleRemoval[K][];
+};
 
 // The index may return single values as arrays.
 export const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value);
@@ -27,7 +30,7 @@ export const getNoticeNumber = (hit: estypes.SearchHit<MapSource>): number | nul
  * not just the current page.
  */
 const useMapResults = () => {
-  const url = drupalSettings?.helfi_react_search?.elastic_proxy_url;
+  const url = getElasticUrl();
   const query = useVehicleRemovalQuery({ size: MAP_FETCH_SIZE, from: 0, source: ['notice_number', 'map_url'] });
   const fetcher = useMemo(() => getFetcher<estypes.SearchResponse<MapSource>>(url), [url]);
 

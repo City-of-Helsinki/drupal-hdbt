@@ -1,0 +1,279 @@
+.image-viewer {
+  position: relative;
+}
+
+.image-viewer__trigger {
+  inset: 0;
+  position: absolute;
+}
+
+.image-viewer__dialog {
+  --image-viewer-bar-background-color: #{rgba($color-black, 0.7)};
+  --image-viewer-bar-height: #{$wcag-touch-target-size-aaa + 2 * $spacing-half};
+  --image-viewer-color: #{$color-white};
+  --image-viewer-button-color: #{$color-white};
+  --image-viewer-button-background-color-hover: #{rgba($color-white, 0.1)};
+  background: $color-black;
+  border: 0;
+  color: var(--image-viewer-color);
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  width: 100%;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.image-viewer__dialog--controls-hidden {
+  .image-viewer__bar,
+  .image-viewer__info,
+  .image-viewer__button--close {
+    visibility: hidden;
+  }
+
+  .image-viewer__button--show-controls {
+    display: inline-flex;
+
+    &:focus {
+      background-color: transparent;
+      outline-offset: -2px;
+    }
+
+    &:focus::after {
+      background: var(--image-viewer-bar-background-color);
+      content: "";
+      height: calc(100% + 6px);
+      position: absolute;
+      width: calc(100% + 6px);
+      z-index: -1;
+    }
+  }
+}
+
+.image-viewer__stage {
+  inset: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+.image-viewer__stage--zoomed {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// Fit the image between the bars at 1×.
+.image-viewer__image {
+  height: auto;
+  inset: var(--image-viewer-bar-height) 0;
+  margin: auto;
+  max-height: calc(100% - 2 * var(--image-viewer-bar-height));
+  max-width: 100%;
+  position: absolute;
+  width: auto;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.image-viewer__status {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.image-viewer__bar {
+  align-items: center;
+  background: var(--image-viewer-bar-background-color);
+  box-sizing: border-box;
+  left: 0;
+  min-height: var(--image-viewer-bar-height);
+  padding: $spacing-half;
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+
+.image-viewer__bar--top {
+  display: grid;
+  gap: $spacing-half;
+  grid-template-columns: 1fr auto auto auto 1fr;
+  top: 0;
+}
+
+.image-viewer__bar--bottom {
+  bottom: 0;
+  display: grid;
+  gap: $spacing-half;
+  grid-template-columns: 1fr auto 1fr;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.image-viewer__navigation {
+  align-items: center;
+  display: flex;
+  gap: $spacing-half;
+  grid-column: 2;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.image-viewer__counter {
+  @include font('small');
+  min-width: 5ch;
+  text-align: center;
+}
+
+// Show the caption above the bottom bar.
+.image-viewer__info {
+  @include font('small');
+  background: var(--image-viewer-bar-background-color);
+  bottom: var(--image-viewer-bar-height);
+  box-sizing: border-box;
+  left: 0;
+  max-height: calc(100% - 2 * var(--image-viewer-bar-height));
+  overflow-y: auto;
+  padding: $spacing-half $spacing;
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+
+.image-viewer__level {
+  @include font('small');
+  min-width: 3ch;
+  text-align: center;
+}
+
+.image-viewer__caption {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.image-viewer__button {
+  align-items: center;
+  background: transparent;
+  border: 0 none;
+  color: var(--image-viewer-button-color);
+  cursor: pointer;
+  display: inline-flex;
+  gap: $spacing-half;
+  justify-content: center;
+  min-height: $wcag-touch-target-size-aaa;
+  min-width: $wcag-touch-target-size-aaa;
+  padding: 0;
+
+  &:hover:not([aria-disabled='true']) {
+    background-color: var(--image-viewer-button-background-color-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid $color-white;
+    outline-offset: -2px;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.image-viewer__button--hide-controls {
+  justify-self: start;
+  padding: 0 $spacing-half;
+
+  &::before {
+    @include pseudo-icon('eye-crossed', $spacing-and-half, currentColor);
+  }
+}
+
+// Place the button where the hide controls button is.
+.image-viewer__button--show-controls {
+  background: var(--image-viewer-bar-background-color);
+  display: none;
+  inset-block-start: $spacing-half;
+  inset-inline-start: $spacing-half;
+  padding: 0 $spacing-half;
+  position: absolute;
+  z-index: 1;
+
+  &::before {
+    @include pseudo-icon('eye', $spacing-and-half, currentColor);
+  }
+}
+
+.image-viewer__button--zoom-out {
+  grid-column: 2;
+
+  &::after {
+    @include pseudo-icon('zoom-out', $spacing-and-half, currentColor);
+  }
+}
+
+.image-viewer__button--zoom-in::after {
+  @include pseudo-icon('zoom-in', $spacing-and-half, currentColor);
+}
+
+.image-viewer__button--info {
+  grid-column: 1;
+  justify-self: start;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &::after {
+    @include pseudo-icon('info-circle-fill', $spacing-and-half, currentColor);
+  }
+}
+
+.image-viewer__button--previous,
+.image-viewer__button--next {
+  border: 2px solid currentColor;
+
+  &:focus {
+    outline-offset: 2px;
+  }
+}
+
+.image-viewer__button--previous::after {
+  @include pseudo-icon('angle-left', $spacing-and-half, currentColor);
+}
+
+.image-viewer__button--next::after {
+  @include pseudo-icon('angle-right', $spacing-and-half, currentColor);
+}
+
+// Place the button at the end of the top bar.
+.image-viewer__button--close {
+  inset-block-start: $spacing-half;
+  inset-inline-end: $spacing-half;
+  padding: 0 $spacing-half;
+  position: absolute;
+  z-index: 2;
+
+  &::after {
+    @include pseudo-icon('cross', $spacing-and-half, currentColor);
+  }
+}
+
+.image-viewer__button-label {
+  @include font('button');
+
+  @include breakpoint(max-width $breakpoint-m) {
+    @include visually-hidden;
+  }
+}

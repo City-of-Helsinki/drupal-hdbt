@@ -1,5 +1,14 @@
 <figure class="image {{figure_class}}">
-  {{ image }}
+  {% if image_viewer %}
+    {% include '@hdbt/misc/image-viewer.twig' with {
+      image: image,
+      image_viewer: image_viewer,
+      caption: image_caption.caption,
+      credit: image_caption.credit,
+    } only %}
+  {% else %}
+    {{ image }}
+  {% endif %}
   {% if image_caption.caption or image_caption.credit %}
     {% embed '@hdbt/misc/caption.twig' with {
         caption_identifier_class: image_caption.caption_identifier_class,

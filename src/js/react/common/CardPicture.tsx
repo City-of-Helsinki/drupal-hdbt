@@ -2,20 +2,16 @@ import type { ImgHTMLAttributes } from 'react';
 
 type ImageUrls = { [key: string]: string };
 
-type ImageOverride = { photographer?: string; title?: string; variants: { [key: string]: string } };
-
 type CardPictureProps = {
   photographer?: string;
   imageUrls?: ImageUrls;
-  imageOverride?: ImageOverride;
   sources?: { srcSet: string; media: string; type?: string }[];
 } & ImgHTMLAttributes<HTMLImageElement>;
 
 const CardPicture = (props: CardPictureProps) => {
-  const { photographer, imageUrls, imageOverride, src, ...rest } = props;
+  const { photographer, imageUrls, src, ...rest } = props;
 
-  // Determine which source of images to use
-  const sourceImages = imageOverride ? imageOverride.variants : imageUrls;
+  const sourceImages = imageUrls;
 
   const derivedSources = sourceImages
     ? [
@@ -57,16 +53,10 @@ const CardPicture = (props: CardPictureProps) => {
 
   return (
     <picture>
-      {derivedSources.map((source, index) => (
-        <source
-          // biome-ignore lint/suspicious/noArrayIndexKey: @todo UHF-12501
-          key={index}
-          srcSet={source.srcSet}
-          media={source.media}
-          type={source.type}
-        />
+      {derivedSources.map((source) => (
+        <source key={source.media} srcSet={source.srcSet} media={source.media} type={source.type} />
       ))}
-      <img src={derivedSrc} alt='' data-photographer={photographer || imageOverride?.photographer} {...rest} />
+      <img src={derivedSrc} alt='' data-photographer={photographer} {...rest} />
     </picture>
   );
 };

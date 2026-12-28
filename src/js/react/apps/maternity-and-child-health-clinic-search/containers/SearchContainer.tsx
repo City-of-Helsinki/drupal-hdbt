@@ -20,7 +20,7 @@ const SearchContainer = () => {
     if (initialParams?.home_address) {
       setKeyword(initialParams.home_address);
     }
-  });
+  }, [initialParams, setKeyword, setParams]);
 
   return (
     <Suspense fallback={<GhostList count={AppSettings.size} />}>

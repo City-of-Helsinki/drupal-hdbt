@@ -136,7 +136,15 @@ const SearchMonitor = ({
     useNotificationMethod(enabledNotificationMethods);
   const [email, setEmail] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
-  const [submitted, setSubmitted] = useState<boolean>(false);
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const submitted = submittedQuery === elasticQuery;
+  // Clear the subscription whenever the search changes, so returning to an
+  // already subscribed search shows the form again instead of the success view.
+  const [previousQuery, setPreviousQuery] = useState(elasticQuery);
+  if (elasticQuery !== previousQuery) {
+    setPreviousQuery(elasticQuery);
+    setSubmittedQuery(null);
+  }
   const [errorMessages, setErrorMessages] = useState<string[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isFormVisible, setIsFormVisible] = useState<boolean>(false);
@@ -217,7 +225,7 @@ const SearchMonitor = ({
       }
 
       // Release submit locks and show success page
-      setSubmitted(true);
+      setSubmittedQuery(elasticQuery);
       setErrorMessages([]);
     } catch {
       // The request did not get a response, e.g. the network is down.
@@ -296,11 +304,6 @@ const SearchMonitor = ({
     (errors?.allVisible && errors?.termsAgreed) || errors?.termsAgreed?.visible
       ? errors?.termsAgreed.message
       : undefined;
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset submitted state when the query changes
-  useEffect(() => {
-    setSubmitted(false);
-  }, [elasticQuery]);
 
   const openerButtonRef = useRef<HTMLElement | null>(null);
 

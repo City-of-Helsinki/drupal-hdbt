@@ -5,7 +5,6 @@ import CookieComplianceStatement from './CookieComplianceStatement';
 describe('CookieComplianceStatement', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    // @ts-expect-error cleanup the optional global set by some tests
     window.hdsCookieConsentClickEvent = undefined;
   });
 

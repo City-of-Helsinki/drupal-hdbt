@@ -4,6 +4,8 @@
 
 .content-tags__tags__tag {
   @include tag-parent;
+  align-items: center;
+  display: flex;
   max-width: 100%;
 }
 

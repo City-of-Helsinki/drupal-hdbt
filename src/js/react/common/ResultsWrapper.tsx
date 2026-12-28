@@ -1,5 +1,3 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501
-// biome-ignore-all lint/complexity/noUselessFragments: @todo UHF-12501
 import type { estypes } from '@elastic/elasticsearch';
 import type { JSX, SyntheticEvent } from 'react';
 import { GhostList } from './GhostList';
@@ -9,7 +7,7 @@ import ResultsEmpty from './ResultsEmpty';
 import ResultsError from './ResultsError';
 import ResultsHeader from './ResultsHeader';
 
-export const ResultsWrapper = <Trigger,>({
+export const ResultsWrapper = <Trigger, TDocument = unknown>({
   currentPage,
   data,
   customTotal,
@@ -24,7 +22,7 @@ export const ResultsWrapper = <Trigger,>({
   size = 10,
 }: {
   currentPage: string | number;
-  data?: estypes.SearchResponse<any>;
+  data?: estypes.SearchResponse<TDocument>;
   error?: string;
   customTotal?: number;
   getHeaderText: () => string;
@@ -34,7 +32,7 @@ export const ResultsWrapper = <Trigger,>({
   isValidating: boolean;
   // The SWR key of the current search. Used to tell a fresh fetch from a cache hit.
   queryString: string;
-  resultItemCallBack: (item: estypes.SearchHit<any>) => JSX.Element;
+  resultItemCallBack: (item: estypes.SearchHit<TDocument>) => JSX.Element;
   setPage: (page: string) => void;
   sortElement?: JSX.Element;
   // Value that changes whenever the user (re)submits a search, e.g. the submitted
@@ -78,7 +76,7 @@ export const ResultsWrapper = <Trigger,>({
   const pages = Math.floor(total / size);
   const addLastPage = total > size && total % size;
 
-  const updatePage = (e: SyntheticEvent<HTMLButtonElement>, index: number) => {
+  const updatePage = (e: SyntheticEvent, index: number) => {
     e.preventDefault();
     setPage(index.toString());
     onPageChange();
@@ -90,10 +88,10 @@ export const ResultsWrapper = <Trigger,>({
         actions={sortElement}
         actionsClass='hdbt-search--react__results--sort'
         ref={scrollTarget}
-        resultText={<>{getHeaderText()}</>}
+        resultText={getHeaderText()}
       />
       <div className='hdbt-search--react__results--list' ref={resultsListRef}>
-        {results.map((item: estypes.SearchHit<any>) => resultItemCallBack(item))}
+        {results.map((item) => resultItemCallBack(item))}
         <Pagination
           currentPage={Number(currentPage)}
           pages={5}

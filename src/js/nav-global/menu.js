@@ -543,6 +543,9 @@ const MobilePanel = {
       return;
     }
 
+    // Switch from the pure CSS (:target) fallback menu to the JS-enhanced version.
+    this.menu.dataset.js = 'true';
+
     /**
      * Close menu on Escape button click if it is open.
      */

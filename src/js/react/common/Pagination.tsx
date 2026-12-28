@@ -1,8 +1,8 @@
+import type { MouseEvent } from 'react';
 import Icon from '@/react/common/Icon';
 
 type PaginationProps = {
-  // biome-ignore lint/complexity/noBannedTypes: This will be fixed when we refactor the pagination component to use the hds-version.
-  updatePage: Function;
+  updatePage: (e: MouseEvent<HTMLAnchorElement>, page: number) => void;
   currentPage: number;
   pages: number;
   totalPages: number;
@@ -52,7 +52,6 @@ export const Pagination = ({ updatePage, currentPage, pages, totalPages, ariaCon
         data-next={Drupal.t('Next', {}, { context: 'Pagination next page link text' })}
       >
         {prevPageExists ? (
-          // biome-ignore lint/a11y/useSemanticElements: This will be fixed when we refactor the pagination component to use the hds-version.
           <a
             aria-label={`${Drupal.t('Go to previous page number', {}, { context: 'Pagination previous page link title' })} ${currentPage - 1}`}
             className='hds-button hds-pagination__button-prev'
@@ -63,9 +62,7 @@ export const Pagination = ({ updatePage, currentPage, pages, totalPages, ariaCon
               }
             }}
             title={`${Drupal.t('Go to previous page number', {}, { context: 'Pagination previous page link title' })} ${currentPage - 1}`}
-            type='button'
             rel='prev'
-            role='button'
           >
             <Icon icon='angle-left' />
             <span aria-hidden='true' className='hds-pagination__button-prev-label'>
@@ -112,15 +109,13 @@ export const Pagination = ({ updatePage, currentPage, pages, totalPages, ariaCon
               )}
             </>
           )}
-          {prevPages.map((pageIndex, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: This will be fixed when we refactor the pagination component to use the hds-version.
-            <li className='pager__item' key={i}>
+          {prevPages.map((pageIndex) => (
+            <li className='pager__item' key={pageIndex}>
               <a
                 aria-label={Drupal.t('Go to page @key', { '@key': pageIndex }, { context: 'React search pager' })}
                 href={`?page=${pageIndex}`}
                 className='hds-pagination__item-link'
                 onClick={(e) => updatePage(e, pageIndex)}
-                key={pageIndex}
               >
                 {pageIndex}
               </a>
@@ -131,15 +126,13 @@ export const Pagination = ({ updatePage, currentPage, pages, totalPages, ariaCon
               {currentPage}
             </a>
           </li>
-          {nextPages.map((pageIndex, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: This will be fixed when we refactor the pagination component to use the hds-version.
-            <li className='pager__item' key={i}>
+          {nextPages.map((pageIndex) => (
+            <li className='pager__item' key={pageIndex}>
               <a
                 aria-label={Drupal.t('Go to page @key', { '@key': pageIndex }, { context: 'React search pager' })}
                 href={`?page=${pageIndex}`}
                 className='hds-pagination__item-link'
                 onClick={(e) => updatePage(e, pageIndex)}
-                key={pageIndex}
               >
                 {pageIndex}
               </a>
@@ -165,7 +158,6 @@ export const Pagination = ({ updatePage, currentPage, pages, totalPages, ariaCon
           )}
         </ul>
         {nextPageExists ? (
-          // biome-ignore lint/a11y/useSemanticElements: This will be fixed when we refactor the pagination component to use the hds-version.
           <a
             aria-label={`${Drupal.t('Go to next page number', {}, { context: 'Pagination next page link title' })} ${currentPage + 1}`}
             className='hds-button hds-pagination__button-next'
@@ -176,9 +168,7 @@ export const Pagination = ({ updatePage, currentPage, pages, totalPages, ariaCon
               }
             }}
             title={`${Drupal.t('Go to next page number', {}, { context: 'Pagination next page link title' })} ${currentPage + 1}`}
-            type='button'
             rel='next'
-            role='button'
           >
             <span aria-hidden='true' className='hds-pagination__button-next-label'>
               {Drupal.t('Next', {}, { context: 'Pagination next page link text' })}

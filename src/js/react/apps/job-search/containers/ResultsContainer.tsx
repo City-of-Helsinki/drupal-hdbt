@@ -39,7 +39,7 @@ const ResultsContainer = () => {
     deferFocus,
   );
 
-  const updatePage = (e: SyntheticEvent<HTMLButtonElement>, index: number) => {
+  const updatePage = (e: SyntheticEvent, index: number) => {
     e.preventDefault();
     setPage(index.toString());
     onPageChange();

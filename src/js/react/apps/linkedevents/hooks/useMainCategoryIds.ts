@@ -1,6 +1,6 @@
 import useSWR from 'swr';
 import LinkedEvents from '@/react/common/enum/LinkedEvents';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import type { Event } from '../types/Event';
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -8,7 +8,7 @@ const EMPTY_SET: ReadonlySet<string> = new Set();
 type KeywordSetResponse = { keywords?: Array<{ id: string }> };
 
 const fetchKeywordSetIds = async (url: string): Promise<ReadonlySet<string>> => {
-  const response = await useTimeoutFetch(url);
+  const response = await timeoutFetch(url);
 
   if (response.status !== 200) {
     throw new Error(`Failed to fetch keyword set: ${response.status}`);

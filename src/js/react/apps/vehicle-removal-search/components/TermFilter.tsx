@@ -73,13 +73,19 @@ export const TermFilter = ({ id, atom, values, filter, texts }: TermFilterProps)
     updateSelectionsInStorage(selectStorage, getValue());
   };
 
+  const restoreSelections = () => {
+    setStorageKey((key) => key + 1);
+  };
+
   useEffect(() => {
     window.addEventListener(Events.VEHICLE_REMOVAL_CLEAR_ALL, clearAllSelections);
     window.addEventListener(Events.VEHICLE_REMOVAL_CLEAR_SINGLE, updateSelections);
+    window.addEventListener(Events.VEHICLE_REMOVAL_RESTORE, restoreSelections);
 
     return () => {
       window.removeEventListener(Events.VEHICLE_REMOVAL_CLEAR_ALL, clearAllSelections);
       window.removeEventListener(Events.VEHICLE_REMOVAL_CLEAR_SINGLE, updateSelections);
+      window.removeEventListener(Events.VEHICLE_REMOVAL_RESTORE, restoreSelections);
     };
   });
 

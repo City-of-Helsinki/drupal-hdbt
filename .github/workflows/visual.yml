@@ -63,6 +63,10 @@ jobs:
         working-directory: ${{ env.DRUPAL_ROOT }}
         env:
           COMPOSER_MIRROR_PATH_REPOS: 1
+          # The platform has no composer.lock, so composer resolves the latest
+          # versions. Don't block releases that are still in the cooldown
+          # period, so that security fixes can be installed right away.
+          COMPOSER_POLICY_COOLDOWN_BLOCK: 0
         run: |
           # We use mglaman/composer-drupal-lenient to patch modules that are
           # not compatible with the latest core version.
@@ -72,7 +76,9 @@ jobs:
           composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
           composer global require mglaman/composer-drupal-lenient
           composer config repositories.5 path $GITHUB_WORKSPACE
-          composer require drupal/redis drupal/$THEME_NAME -W
+          # The theme is checked out from a branch, so its version is a dev
+          # version. Allow dev versions for the theme only.
+          composer require drupal/redis "drupal/$THEME_NAME:@dev" -W
           # We use COMPOSER_MIRROR_PATH_REPOS=1 to mirror local repository
           # instead of symlinking it to make sure the code is available inside
           # the app container.
@@ -188,6 +194,12 @@ jobs:
           fi
           echo "report_url=You can check the output here: https://city-of-helsinki.github.io/drupal-hdbt-visual-regression/pull/${{ github.event.pull_request.number }}/html_report/" >> $GITHUB_OUTPUT
 
+      # Publish only the failed scenarios and their images.
+      - name: Collect results
+        if: steps.evaluate-reference-images.outputs.generate-references != 'true'
+        working-directory: ${{ env.THEME_FOLDER }}
+        run: node backstop/collectResults.js backstop/full
+
       - name: Deploy to PR preview
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         if: steps.evaluate-reference-images.outputs.generate-references != 'true'
@@ -195,7 +207,7 @@ jobs:
           personal_token: ${{ secrets.VISUAL_REGRESSION_TEST_DEPLOY_KEY }}
           external_repository: City-of-Helsinki/drupal-hdbt-visual-regression
           publish_branch: main
-          publish_dir: ${{ env.THEME_FOLDER }}/backstop/full
+          publish_dir: ${{ env.THEME_FOLDER }}/backstop/full/publish
           destination_dir: pull/${{github.event.number}}
 
       - name: Update comment

@@ -1,12 +1,12 @@
 import { Tag } from 'hds-react';
 import React, { type JSX } from 'react';
 import type TagType from '@/types/TagType';
+import { withContentKeys } from './helpers/ContentKeys';
 
 interface TagsProps {
   tags: Array<TagType>;
   isInteractive?: boolean;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  langAttribute?: any;
+  langAttribute?: { lang?: string };
   insideCard?: boolean;
 }
 
@@ -31,17 +31,10 @@ export function Tags({ tags, isInteractive, langAttribute, insideCard }: TagsPro
       role: insideCard ? 'group' : undefined, // When inside a card, use role="group" to group the tags together.
     },
     <ul className={`content-tags__tags ${typeClass}`}>
-      {tags.map((item: TagType, key: number) => (
-        <li
-          // biome-ignore lint/suspicious/noArrayIndexKey: @todo UHF-12501
-          key={`{item.tag}-${key}`}
-          className='content-tags__tags__tag'
-          {...langAttribute}
-        >
-          {/* @todo UHF-11117 Check if this works after react is updated */}
-          {/* @ts-ignore */}
+      {withContentKeys(tags, (tag) => tag.tag ?? '').map(({ key, item }) => (
+        <li key={key} className='content-tags__tags__tag' {...langAttribute}>
           <Tag className={`${item.color ? `content-tags__tags__tag--${item.color}` : ''}`} iconStart={item.iconStart}>
-            {item.tag}
+            {item.tag ?? ''}
           </Tag>
         </li>
       ))}

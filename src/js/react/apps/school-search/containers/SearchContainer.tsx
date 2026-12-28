@@ -7,7 +7,7 @@ import ResultsError from '@/react/common/ResultsError';
 import TabList from '@/react/common/TabList';
 import AppSettings from '../enum/AppSettings';
 import UseConfigurationsQuery from '../hooks/UseConfigurationsQuery';
-import { keywordAtom, paramsAtom, setConfigurationsAtom } from '../store';
+import { keywordAtom, paramsAtom, resetSearchAtom, setConfigurationsAtom } from '../store';
 import FeatureFormContainer from './FeatureFormContainer';
 import FeatureResultsContainer from './FeatureResultsContainer';
 import ProximityFormContainer from './ProximityFormContainer';
@@ -26,6 +26,7 @@ const SearchContainer = () => {
   const setKeyword = useSetAtom(keywordAtom);
   const setParams = useSetAtom(paramsAtom);
   const setConfigurations = useSetAtom(setConfigurationsAtom);
+  const resetSearch = useSetAtom(resetSearchAtom);
   const initialParams = useInitialParams({ home_address: '' });
 
   const changeSearchMode = (mode: string) => {
@@ -33,25 +34,23 @@ const SearchContainer = () => {
       return;
     }
 
-    setParams({});
+    resetSearch();
     setSearchMode(mode);
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once on mount; URL params do not change
   useEffect(() => {
     if (initialParams?.home_address) {
       setParams({ keyword: initialParams.home_address });
       setKeyword(initialParams.home_address);
       setSearchMode(MODE_OPTIONS.proximity);
     }
-  }, []);
+  }, [initialParams, setKeyword, setParams]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: @todo UHF-12501
   useEffect(() => {
     if (configurations) {
       setConfigurations({ ...configurations, error: configurationsError });
     }
-  }, [configurations]);
+  }, [configurations, configurationsError, setConfigurations]);
 
   return (
     <>

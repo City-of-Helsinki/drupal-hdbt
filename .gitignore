@@ -15,3 +15,4 @@ coverage
 backstop/*/bitmaps_reference
 backstop/*/bitmaps_test
 backstop/*/html_report
+backstop/*/publish

@@ -26,9 +26,9 @@ const paramToOptions = (values: string[]): Option[] =>
     disabled: false,
   }));
 
-const urlParamsToState = (): SearchState => {
-  const params = new URLSearchParams(window.location.search);
-
+export const urlParamsToState = (
+  params: URLSearchParams = new URLSearchParams(window.location.search),
+): SearchState => {
   return {
     ...defaultState,
     streets: paramToOptions(params.getAll('streets')),
@@ -70,15 +70,17 @@ export const parkingZonesAtom = atom(
   },
 );
 
+const submittedBaseAtom = atom<SearchState>(initialState);
+
 export const submittedStateAtom = atom<SearchState, [Partial<SearchState>, boolean?], void>(
-  initialState,
+  (get) => get(submittedBaseAtom),
   (get, set, newValue: Partial<SearchState>, triggerFocus: boolean = false) => {
     const update = {
-      ...get(submittedStateAtom),
+      ...get(submittedBaseAtom),
       ...newValue,
     };
 
-    set(submittedStateAtom, update);
+    set(submittedBaseAtom, update);
     set(triggerFocusAtom, triggerFocus);
 
     const params = stateToURLParams({
@@ -98,6 +100,11 @@ export const submittedStateAtom = atom<SearchState, [Partial<SearchState>, boole
 );
 
 export const triggerFocusAtom = atom<boolean>(true);
+
+export const syncFromUrlAtom = atom(null, (_get, set, params: URLSearchParams) => {
+  set(submittedBaseAtom, urlParamsToState(params));
+  set(triggerFocusAtom, true);
+});
 
 export const hasInitialSearchParams = () => {
   const params = new URLSearchParams(window.location.search);

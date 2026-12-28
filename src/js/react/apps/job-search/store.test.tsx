@@ -2,13 +2,17 @@ import { createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import SearchComponents from './enum/SearchComponents';
 import {
+  configurationsAtom,
   deferFocusAtom,
+  keywordResetCountAtom,
   searchStateAtom,
   setFilterValueAtom,
   setPageAtom,
   setStateValueAtom,
   submitStateAtom,
   submittedStateAtom,
+  syncFromUrlAtom,
+  taskAreasAtom,
 } from './store';
 
 const taskArea = [{ label: 'Health care (5)', simpleLabel: 'Health care', value: '01' }];
@@ -93,5 +97,65 @@ describe('setFilterValueAtom', () => {
     store.set(setFilterValueAtom, { key: SearchComponents.TASK_AREAS, value: taskArea });
 
     expect(store.get(submittedStateAtom)[SearchComponents.PAGE]).toBe('1');
+  });
+});
+
+describe('syncFromUrlAtom', () => {
+  let pushState: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    pushState = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    pushState.mockRestore();
+  });
+
+  const loadedStore = () => {
+    const store = createStore();
+    // biome-ignore lint/suspicious/noExplicitAny: only presence of the configurations matters here.
+    store.set(configurationsAtom, {} as any);
+    store.set(taskAreasAtom, taskArea);
+    return store;
+  };
+
+  test('restores staged and submitted state without pushing to history', () => {
+    const store = loadedStore();
+    store.set(setStateValueAtom, { key: SearchComponents.KEYWORD, value: 'nurse' });
+    store.set(submitStateAtom);
+    pushState.mockClear();
+    const resetCount = store.get(keywordResetCountAtom);
+
+    store.set(syncFromUrlAtom, new URLSearchParams('keyword=teacher&task_areas=01&continuous=true&page=2'));
+
+    expect(pushState).not.toHaveBeenCalled();
+    const submitted = store.get(submittedStateAtom);
+    expect(submitted[SearchComponents.KEYWORD]).toBe('teacher');
+    expect(submitted[SearchComponents.TASK_AREAS]).toEqual(taskArea);
+    expect(submitted[SearchComponents.CONTINUOUS]).toBe(true);
+    expect(submitted[SearchComponents.PAGE]).toBe('2');
+    expect(store.get(searchStateAtom)).toEqual(submitted);
+    expect(store.get(keywordResetCountAtom)).toBe(resetCount + 1);
+    expect(store.get(deferFocusAtom)).toBe(true);
+  });
+
+  test('clears state when navigating back to an empty url', () => {
+    const store = loadedStore();
+    store.set(setStateValueAtom, { key: SearchComponents.KEYWORD, value: 'nurse' });
+    store.set(submitStateAtom);
+
+    store.set(syncFromUrlAtom, new URLSearchParams(''));
+
+    expect(store.get(submittedStateAtom)[SearchComponents.KEYWORD]).toBe('');
+    expect(store.get(searchStateAtom)[SearchComponents.KEYWORD]).toBe('');
+  });
+
+  test('does nothing before the filter options have loaded', () => {
+    const store = createStore();
+    const before = store.get(submittedStateAtom);
+
+    store.set(syncFromUrlAtom, new URLSearchParams('keyword=teacher'));
+
+    expect(store.get(submittedStateAtom)).toBe(before);
   });
 });

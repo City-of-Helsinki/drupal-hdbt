@@ -1,4 +1,8 @@
-const coerce = (value: string, type: string) => {
+import { useState } from 'react';
+
+type ParamValue = string | number | boolean;
+
+const coerce = (value: string, type: string): ParamValue => {
   switch (type) {
     case 'boolean':
       return Boolean(value);
@@ -9,26 +13,30 @@ const coerce = (value: string, type: string) => {
   }
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-const useInitialParams = <T extends Record<string, any>>(params: T) => {
-  const initialParams = new URLSearchParams(window.location.search);
-  const entries = initialParams.entries();
-  let result = entries.next();
+const readInitialParams = <T extends object>(defaults: T): T | null => {
+  const params = { ...defaults } as Record<string, unknown>;
   let hits = 0;
 
-  while (!result.done) {
-    const [key, value] = result.value;
-
+  new URLSearchParams(window.location.search).forEach((value, key) => {
     if (value && key in params) {
       hits += 1;
-      // @ts-expect-error
-      params[key as keyof T] = coerce(value, typeof params[key as keyof T]);
+      params[key] = coerce(value, typeof params[key]);
     }
+  });
 
-    result = entries.next();
-  }
+  return hits ? (params as T) : null;
+};
 
-  return hits ? params : null;
+/**
+ * Read the given params from the page URL once, on mount.
+ *
+ * The result is stable for the lifetime of the component, so it is safe to use
+ * as an effect dependency.
+ */
+const useInitialParams = <T extends object>(defaults: T) => {
+  const [initialParams] = useState(() => readInitialParams(defaults));
+
+  return initialParams;
 };
 
 export default useInitialParams;

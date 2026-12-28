@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 
 // Don't steal focus/scroll while a date range (or other) filter dialog is open.
 // Note: HDS Select/Combobox keeps role="dialog" in the DOM always (toggled via CSS
@@ -30,8 +30,8 @@ const focusHeading = (node: HTMLElement | null, scroll: boolean) => {
 const useSearchFocusManagement = <Trigger>(
   isValidating: boolean,
   queryString: string,
-  // biome-ignore lint/suspicious/noExplicitAny: data shape varies per search
-  data: any,
+  // Only compared by identity, so any response shape works.
+  data: unknown,
   error: unknown,
   trigger: Trigger,
   // Set to false when the component has no automatic initial fetch (for example the
@@ -51,8 +51,7 @@ const useSearchFocusManagement = <Trigger>(
   const hadGhostCardsRef = useRef(false);
   // Track suppression to prevent early focus hijack.
   const triggerFiredOnceRef = useRef(!suppressInitialLoad);
-  // biome-ignore lint/suspicious/noExplicitAny: data shape varies per search
-  const lastKeyDataRef = useRef<any>(undefined);
+  const lastKeyDataRef = useRef<unknown>(undefined);
   // Set when the user starts a search (the trigger changes). Fetches without
   // it, such as SWR revalidating cached data when the results list remounts,
   // must not move focus.
@@ -142,8 +141,10 @@ const useSearchFocusManagement = <Trigger>(
   // heading directly instead.
   // Skipped rather than deferred while a filter is open: this effect keys off the
   // trigger, so re-running it on close would focus after a plain open/close too.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: trigger is intentionally used only to detect resubmits
-  useEffect(() => {
+  // The effect event reads the latest query and data without making them
+  // dependencies, so only a trigger change runs it. The trigger is passed in
+  // to make it the effect's dependency; the event itself doesn't need it.
+  const onTrigger = useEffectEvent((_trigger: Trigger) => {
     if (!triggerFiredOnceRef.current) {
       triggerFiredOnceRef.current = true;
       return;
@@ -156,6 +157,10 @@ const useSearchFocusManagement = <Trigger>(
     }
     searchTriggeredRef.current = false;
     triggerFocus(() => focusHeading(scrollTarget.current, true));
+  });
+
+  useEffect(() => {
+    onTrigger(trigger);
   }, [trigger]);
 
   useEffect(() => {

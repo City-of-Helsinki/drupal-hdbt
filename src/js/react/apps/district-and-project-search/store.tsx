@@ -1,21 +1,21 @@
 import { atom } from 'jotai';
-import useTimeoutFetch from '@/react/common/hooks/useTimeoutFetch';
+import getElasticUrl from '@/react/common/helpers/ElasticUrl';
+import timeoutFetch from '@/react/common/helpers/TimeoutFetch';
 import IndexFields from './enum/IndexFields';
 import Settings from './enum/Settings';
-import useAggregations from './hooks/useAggregations';
+import getAggregationOptions from './helpers/GetAggregationOptions';
 import { AGGREGATIONS } from './query/queries';
+import type Aggregations from './types/Aggregations';
 import type OptionType from './types/OptionType';
 import type URLParams from './types/URLParams';
 
 type configurations = {
   error: Error | null;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  aggs: any;
+  aggs: Aggregations;
 };
 
 const getParams = (searchParams: URLSearchParams) => {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  const params: { [k: string]: any } = {};
+  const params: { [k: string]: string[] } = {};
   const entries = searchParams.entries();
   let result = entries.next();
 
@@ -68,6 +68,10 @@ export const urlUpdateAtom = atom(null, (_get, set, values: URLParams) => {
   window.history.pushState({}, '', newUrl);
 });
 
+export const syncFromUrlAtom = atom(null, (_get, set, searchParams: URLSearchParams) => {
+  set(urlAtom, getParams(searchParams));
+});
+
 export const setPageAtom = atom(null, (get, set, page: string) => {
   const url = get(urlAtom);
   set(urlUpdateAtom, { ...url, page });
@@ -76,12 +80,11 @@ export const setPageAtom = atom(null, (get, set, page: string) => {
 export const pageAtom = atom((get) => Number(get(urlAtom)?.page) || 1);
 
 export const configurationsAtom = atom(async (): Promise<configurations> => {
-  const proxyUrl = drupalSettings?.helfi_react_search.elastic_proxy_url;
-  const url: string | undefined = proxyUrl;
+  const url = getElasticUrl();
 
   const body = JSON.stringify(AGGREGATIONS);
 
-  return useTimeoutFetch(`${url}/${Settings.INDEX}/_search`, {
+  return timeoutFetch(`${url}/${Settings.INDEX}/_search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
@@ -108,8 +111,7 @@ export const districtsAtom = atom(async (get) => {
     return [];
   }
 
-  // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-  const options: OptionType[] = useAggregations(
+  const options: OptionType[] = getAggregationOptions(
     aggs,
     IndexFields.FIELD_PROJECT_DISTRICT_TITLE,
     'districts_for_filters',
@@ -125,8 +127,7 @@ export const themesAtom = atom(async (get) => {
     return [];
   }
 
-  // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-  const options: OptionType[] = useAggregations(
+  const options: OptionType[] = getAggregationOptions(
     aggs,
     IndexFields.FIELD_PROJECT_THEME_NAME,
     'project_theme_taxonomy_terms',
@@ -142,8 +143,7 @@ export const phasesAtom = atom(async (get) => {
     return [];
   }
 
-  // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-  const options: OptionType[] = useAggregations(
+  const options: OptionType[] = getAggregationOptions(
     aggs,
     IndexFields.FIELD_PROJECT_PHASE_NAME,
     'project_phase_taxonomy_terms',
@@ -159,8 +159,7 @@ export const typesAtom = atom(async (get) => {
     return [];
   }
 
-  // biome-ignore lint/correctness/useHookAtTopLevel: @todo UHF-12501
-  const options: OptionType[] = useAggregations(
+  const options: OptionType[] = getAggregationOptions(
     aggs,
     IndexFields.FIELD_PROJECT_TYPE_NAME,
     'project_type_taxonomy_terms',

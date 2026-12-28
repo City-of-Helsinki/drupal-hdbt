@@ -32,51 +32,45 @@ const ProximityFormContainer = () => {
   };
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: @todo UHF-12501
-    <form
-      ref={formRef}
-      className='hdbt-search--react__form-container'
-      role='search'
-      aria-label={Drupal.t('Maternity and child health clinics', {}, { context: 'Search landmark name' })}
-      onSubmit={onSubmit}
-      onKeyDown={handleKeyDown}
-    >
-      <AddressSearch
-        error={addressError}
-        errorText={Drupal.t(
-          'Address not found. Please check that the address you have entered is correct. The search function suggests alternatives as you start typing.',
-          {},
-          { context: 'Address search error message' },
-        )}
-        className='hdbt-search__filter hdbt-search--react__text-field'
-        id='home_address'
-        onChange={(address: string) => setKeyword(address)}
-        onSubmit={(address: string) => handleAddressSubmit(address, setKeyword)}
-        texts={defaultAddressSearchTexts}
-        value={keyword || ''}
-      />
-      <div className='react-search__checkbox-filter-container'>
-        <fieldset className='hdbt-search--react__fieldset'>
-          <Checkbox
-            className='react-search__checkbox'
-            checked={stagedParams?.sv_only || false}
-            id='sv_only'
-            name='sv_only'
-            value='sv_only'
-            onClick={() => setStagedParams({ ...stagedParams, sv_only: !stagedParams?.sv_only })}
-            label={Drupal.t(
-              'Show the nearest service location where service is available in Swedish.',
-              {},
-              { context: 'React search: checkbox label swedish' },
-            )}
-            style={defaultCheckboxStyle}
-          />
-        </fieldset>
-      </div>
-      <Button className='hdbt-search--react__submit-button' type='submit'>
-        {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
-      </Button>
-    </form>
+    <search aria-label={Drupal.t('Maternity and child health clinics', {}, { context: 'Search landmark name' })}>
+      <form ref={formRef} className='hdbt-search--react__form-container' onSubmit={onSubmit} onKeyDown={handleKeyDown}>
+        <AddressSearch
+          error={addressError}
+          errorText={Drupal.t(
+            'Address not found. Please check that the address you have entered is correct. The search function suggests alternatives as you start typing.',
+            {},
+            { context: 'Address search error message' },
+          )}
+          className='hdbt-search__filter hdbt-search--react__text-field'
+          id='home_address'
+          onChange={(address: string) => setKeyword(address)}
+          onSubmit={(address: string) => handleAddressSubmit(address, setKeyword)}
+          texts={defaultAddressSearchTexts}
+          value={keyword || ''}
+        />
+        <div className='react-search__checkbox-filter-container'>
+          <fieldset className='hdbt-search--react__fieldset'>
+            <Checkbox
+              className='react-search__checkbox'
+              checked={stagedParams?.sv_only || false}
+              id='sv_only'
+              name='sv_only'
+              value='sv_only'
+              onClick={() => setStagedParams({ ...stagedParams, sv_only: !stagedParams?.sv_only })}
+              label={Drupal.t(
+                'Show the nearest service location where service is available in Swedish.',
+                {},
+                { context: 'React search: checkbox label swedish' },
+              )}
+              style={defaultCheckboxStyle}
+            />
+          </fieldset>
+        </div>
+        <Button className='hdbt-search--react__submit-button' type='submit'>
+          {Drupal.t('Search', {}, { context: 'React search: submit button label' })}
+        </Button>
+      </form>
+    </search>
   );
 };
 

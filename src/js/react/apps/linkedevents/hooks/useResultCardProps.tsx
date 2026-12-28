@@ -127,11 +127,7 @@ export const useResultCardProps = (event: Event) => {
     }
 
     if (hasAddress) {
-      hasName
-        ? // biome-ignore lint/suspicious/noAssignInExpressions: @todo UHF-12501
-          (locationString += `, ${hasAddress}`)
-        : // biome-ignore lint/suspicious/noAssignInExpressions: @todo UHF-12501
-          (locationString += hasAddress);
+      locationString += hasName ? `, ${hasAddress}` : hasAddress;
     }
 
     return locationString;

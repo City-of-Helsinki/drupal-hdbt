@@ -85,6 +85,19 @@ $search-input-border-size: 2px;
   margin-block-start: $spacing;
 }
 
+// Invalid state like when a required search term is missing.
+// The error message uses the HDS text input error styles.
+.hds-search-input--invalid .hds-search-input__input {
+  border-color: var(--color-error);
+}
+
+.hds-search-input .hds-text-input__error-text {
+  margin-block-start: $spacing-half;
+}
+
+.hds-search-input .hds-text-input__error-text[hidden] {
+  display: none;
+}
 
 .hero--with-search {
   .hds-search-input__label,

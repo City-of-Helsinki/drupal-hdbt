@@ -46,3 +46,15 @@ window.ResizeObserver = class ResizeObserver {
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
+
+// jsdom does not know the <search> element yet and creates it as an
+// HTMLUnknownElement, so React warns that the tag is unrecognised. Browsers
+// create it as a plain HTMLElement, so make jsdom's instances report as one.
+const createElement = Document.prototype.createElement;
+Document.prototype.createElement = function (this: Document, tagName: string, options?: ElementCreationOptions) {
+  const element = createElement.call(this, tagName, options);
+  if (tagName.toLowerCase() === 'search') {
+    Object.defineProperty(element, Symbol.toStringTag, { value: 'HTMLElement' });
+  }
+  return element;
+} as typeof Document.prototype.createElement;
