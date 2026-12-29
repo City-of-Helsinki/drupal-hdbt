@@ -1,10 +1,24 @@
-const statlineContext = { context: 'Job search results statline' };
-
 export const getResultText = (jobs: number): string =>
-  Drupal.formatPlural(jobs, '1 open position', '@count open positions', {}, statlineContext);
+  Drupal.formatPlural(
+    jobs,
+    '1 open position',
+    '@count open positions',
+    {},
+    {
+      context: 'Job search results statline',
+    },
+  );
 
 export const getOptionalResultText = (total: number): string =>
-  Drupal.formatPlural(total, '1 job listing', '@count job listings', {}, statlineContext);
+  Drupal.formatPlural(
+    total,
+    '1 job listing',
+    '@count job listings',
+    {},
+    {
+      context: 'Job search results statline',
+    },
+  );
 
 export const getEmptyResultText = (): string =>
   Drupal.t('No results', {}, { context: 'Content list with count no results title' });

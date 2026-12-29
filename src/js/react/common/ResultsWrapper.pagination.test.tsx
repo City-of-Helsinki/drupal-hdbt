@@ -1,12 +1,21 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: tests use minimal Elastic response stubs
+import type { estypes } from '@elastic/elasticsearch';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import useSWR, { SWRConfig } from 'swr';
 import { describe, expect, test } from 'vitest';
 import { ResultsWrapper } from './ResultsWrapper';
 
-const dataFor = (page: number) => ({
-  hits: { total: { value: 25 }, hits: [{ _id: `p${page}-first` }, { _id: `p${page}-second` }] },
+const dataFor = (page: number): estypes.SearchResponse<unknown> => ({
+  took: 0,
+  timed_out: false,
+  _shards: { total: 1, successful: 1, failed: 0 },
+  hits: {
+    total: { value: 25, relation: 'eq' },
+    hits: [
+      { _index: 'test', _id: `p${page}-first` },
+      { _index: 'test', _id: `p${page}-second` },
+    ],
+  },
 });
 
 // ResultsWrapper owns the pager focus handling itself, so a consumer only has to
@@ -27,12 +36,12 @@ const SearchApp = () => {
   return (
     <ResultsWrapper
       currentPage={page}
-      data={data as any}
+      data={data}
       error={error}
       getHeaderText={() => '2 results'}
       isValidating={isLoading}
       queryString={queryString}
-      resultItemCallBack={(item: any) => (
+      resultItemCallBack={(item: estypes.SearchHit<unknown>) => (
         <div key={item._id}>
           <a href={`/${item._id}`}>{item._id}</a>
         </div>

@@ -44,8 +44,7 @@ export type ServiceMapPlace = {
 
 export type AdministrativeDivision = {
   end: string;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  extra: any;
+  extra: Record<string, unknown> | null;
   id: number;
   modified_at: string;
   municipality: string;

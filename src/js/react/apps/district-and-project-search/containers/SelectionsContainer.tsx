@@ -80,8 +80,7 @@ const SelectionsContainer = () => {
 export default SelectionsContainer;
 
 type ListFilterProps = {
-  // biome-ignore lint/complexity/noBannedTypes: @todo UHF-12501
-  updater: Function;
+  updater: (values: OptionType[]) => void;
   valueKey: string;
   values: OptionType[];
 };

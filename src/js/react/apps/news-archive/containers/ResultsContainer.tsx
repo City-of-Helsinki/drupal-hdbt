@@ -62,7 +62,7 @@ const ResultsContainer = (): JSX.Element => {
 
   const searchMonitor = drupalSettings?.hakuvahti && <SearchMonitorContainer dialogTargetRef={dialogTargetRef} />;
 
-  const updatePage = (e: SyntheticEvent<HTMLButtonElement>, newPage: number) => {
+  const updatePage = (e: SyntheticEvent, newPage: number) => {
     e.preventDefault();
     setPage(newPage);
     onPageChange();

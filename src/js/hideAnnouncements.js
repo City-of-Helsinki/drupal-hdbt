@@ -12,7 +12,7 @@
  *    hidden by the user and removes them from the document as soon as they are
  *    added. This should be instant enough to avoid a flickering effect.
  */
-((Drupal, LocalStorageManager) => {
+((_Drupal, LocalStorageManager) => {
   const announcementContainerSelector = '[data-hdbt-selector="announcements"]';
   const storageManager = new LocalStorageManager('helfi-settings');
   let announcementContainerNode = null;

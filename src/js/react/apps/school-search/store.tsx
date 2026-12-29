@@ -1,12 +1,13 @@
 import { atom } from 'jotai';
+import type { Aggregation, AggregationItem } from '@/types/Aggregation';
 import ontologyDetailsIdsToLang from './enum/LanguageEducationMap';
+import type { OntologyDetailLabels } from './types/OntologyDetailsMap';
 import type OptionType from './types/OptionType';
 import type SearchParams from './types/SearchParams';
 
 type Configurations = {
   error: Error | null;
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  aggs: any;
+  aggs: { ontologywordIds?: Aggregation; ontologywordClarifications?: Aggregation };
   baseUrl: string;
 };
 
@@ -15,25 +16,18 @@ export const setConfigurationsAtom = atom(null, (_get, set, configurations: Conf
   set(configurationsAtom, configurations);
 });
 
+// Build options from the aggregation buckets that have a label in the given map.
+const getLabelledOptions = (buckets: AggregationItem[] = [], labels: OntologyDetailLabels): OptionType[] =>
+  buckets.flatMap(({ key }) => (labels[Number(key)] ? [{ label: labels[Number(key)], value: key }] : []));
+
 export const a1Atom = atom(async (get) => {
   const {
     error,
     aggs: { ontologywordIds },
   } = await get(configurationsAtom);
 
-  if (error) {
-    return [];
-  }
-
   // A1 options.
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  return ontologywordIds?.buckets.reduce((acc: any, currentItem: any) => {
-    if (ontologyDetailsIdsToLang.a1[currentItem.key]) {
-      acc.push({ label: ontologyDetailsIdsToLang.a1[currentItem.key], value: currentItem.key });
-    }
-
-    return acc;
-  }, []);
+  return error ? [] : getLabelledOptions(ontologywordIds?.buckets, ontologyDetailsIdsToLang.a1);
 });
 export const a1SelectionAtom = atom<OptionType[]>([] as OptionType[]);
 
@@ -43,18 +37,8 @@ export const a2Atom = atom(async (get) => {
     aggs: { ontologywordIds },
   } = await get(configurationsAtom);
 
-  if (error) {
-    return [];
-  }
-
   // A2 options.
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  return ontologywordIds?.buckets.reduce((acc: any, currentItem: any) => {
-    if (ontologyDetailsIdsToLang.a2[currentItem.key]) {
-      acc.push({ label: ontologyDetailsIdsToLang.a2[currentItem.key], value: currentItem.key });
-    }
-    return acc;
-  }, []);
+  return error ? [] : getLabelledOptions(ontologywordIds?.buckets, ontologyDetailsIdsToLang.a2);
 });
 export const a2SelectionAtom = atom<OptionType[]>([] as OptionType[]);
 
@@ -64,18 +48,8 @@ export const b1Atom = atom(async (get) => {
     aggs: { ontologywordIds },
   } = await get(configurationsAtom);
 
-  if (error) {
-    return [];
-  }
-
   // B1 options.
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  return ontologywordIds?.buckets.reduce((acc: any, currentItem: any) => {
-    if (ontologyDetailsIdsToLang.b1[currentItem.key]) {
-      acc.push({ label: ontologyDetailsIdsToLang.b1[currentItem.key], value: currentItem.key });
-    }
-    return acc;
-  }, []);
+  return error ? [] : getLabelledOptions(ontologywordIds?.buckets, ontologyDetailsIdsToLang.b1);
 });
 export const b1SelectionAtom = atom<OptionType[]>([] as OptionType[]);
 
@@ -85,18 +59,8 @@ export const b2Atom = atom(async (get) => {
     aggs: { ontologywordIds },
   } = await get(configurationsAtom);
 
-  if (error) {
-    return [];
-  }
-
   // B2 options.
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  return ontologywordIds?.buckets.reduce((acc: any, currentItem: any) => {
-    if (ontologyDetailsIdsToLang.b2[currentItem.key]) {
-      acc.push({ label: ontologyDetailsIdsToLang.b2[currentItem.key], value: currentItem.key });
-    }
-    return acc;
-  }, []);
+  return error ? [] : getLabelledOptions(ontologywordIds?.buckets, ontologyDetailsIdsToLang.b2);
 });
 export const b2SelectionAtom = atom<OptionType[]>([] as OptionType[]);
 
@@ -111,14 +75,7 @@ export const weightedEducationAtom = atom(async (get) => {
   }
 
   // Weighted options.
-  return ontologywordClarifications?.buckets.reduce(
-    // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-    (acc: any, currentItem: any) => {
-      acc.push({ label: currentItem.key, value: currentItem.key });
-      return acc;
-    },
-    [],
-  );
+  return (ontologywordClarifications?.buckets ?? []).map(({ key }): OptionType => ({ label: key, value: key }));
 });
 export const weightedEducationSelectionAtom = atom<OptionType[]>([] as OptionType[]);
 
@@ -133,27 +90,21 @@ export const bilingualEducationAtom = atom(async (get) => {
   }
 
   // Bilingual education options.
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  return ontologywordIds?.buckets.reduce((acc: any, currentItem: any) => {
-    if (ontologyDetailsIdsToLang.bilingualEducation[currentItem.key]) {
-      const label = ontologyDetailsIdsToLang.bilingualEducation[currentItem.key];
-
+  return getLabelledOptions(ontologywordIds?.buckets, ontologyDetailsIdsToLang.bilingualEducation).reduce<OptionType[]>(
+    (acc, option) => {
       // Deduplicate options.
-      // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-      if (!acc.some((item: any) => item.label === label)) {
-        const option: OptionType = { label, value: currentItem.key };
-
-        // Combined keys.
-        if (currentItem.key >= 149 && currentItem.key <= 150) {
-          option.value = '149,150';
-        }
-
-        acc.push(option);
+      if (acc.some((item) => item.label === option.label)) {
+        return acc;
       }
-    }
 
-    return acc;
-  }, []);
+      // Combined keys.
+      const id = Number(option.value);
+      acc.push(id >= 149 && id <= 150 ? { ...option, value: '149,150' } : option);
+
+      return acc;
+    },
+    [],
+  );
 });
 export const bilingualEducationSelectionAtom = atom<OptionType[]>([] as OptionType[]);
 

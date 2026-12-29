@@ -66,8 +66,7 @@
         body.style.transition = 'none';
         body.style.height = `${COLLAPSE_HEIGHT}px`;
         body.classList.add('ai-summary__body--collapsed');
-        // eslint-disable-next-line no-unused-expressions
-        body.offsetHeight; // force layout
+        void body.offsetHeight;
         body.style.transition = '';
 
         toggleButton.removeAttribute('hidden');

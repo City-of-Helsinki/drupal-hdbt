@@ -4,13 +4,14 @@ import useSearchFocusManagement from '@/react/common/hooks/useSearchFocusManagem
 import LoadingOverlay from '@/react/common/LoadingOverlay';
 import ResultsError from '@/react/common/ResultsError';
 import ResultsHeader from '@/react/common/ResultsHeader';
+import type Result from '@/types/Result';
 import getScheduleCard from '../helpers/GetScheduleCard';
 import { paramsAtom } from '../store';
+import type { Street } from '../types/Street';
 import ResultCard from './ResultCard';
 
 type ResultsListProps = {
-  // biome-ignore lint/suspicious/noExplicitAny: @todo UHF-12501
-  data: any;
+  data: { hits: { hits: Result<Street>[] } };
   error: string | Error;
   isValidating: boolean;
   queryString: string;

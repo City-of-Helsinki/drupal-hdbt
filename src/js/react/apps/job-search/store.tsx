@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: @todo UHF-12501 */
 import { atom } from 'jotai';
 import getElasticUrl from '@/react/common/helpers/ElasticUrl';
 
@@ -43,7 +42,7 @@ const booleanParams = [
 ];
 
 const getParams = (searchParams: URLSearchParams = new URLSearchParams(window.location.search)) => {
-  const params: { [k: string]: any } = {};
+  const params: { [k: string]: string | string[] } = {};
   const entries = searchParams.entries();
   let result = entries.next();
 
@@ -297,8 +296,7 @@ const transformEmployment = (
   );
 
   const options = visibleOptions
-    // biome-ignore lint/suspicious/useIterableCallbackReturn: @todo UHF-12501
-    .map((term: Result<Term>) => {
+    .flatMap((term: Result<Term>): OptionType[] => {
       const tid = term._source.tid[0];
       const customId = term._source.field_search_id?.[0];
       let count = 0;
@@ -307,7 +305,7 @@ const transformEmployment = (
       let simpleLabel: string = term._source.name[0];
 
       if (!customId) {
-        return;
+        return [];
       }
 
       // Combine results for service / contractual employments
@@ -349,9 +347,8 @@ const transformEmployment = (
         }
       }
 
-      return { count, label, simpleLabel, value: additionalValue ? [tid, additionalValue] : tid } as OptionType;
+      return [{ count, label, simpleLabel, value: additionalValue ? [tid, additionalValue] : tid } as OptionType];
     })
-    .filter((option): option is OptionType => option !== undefined)
     .sort((a, b) => sortOptions(a, b));
   return options;
 };
@@ -446,7 +443,7 @@ export const initializeSearchAtom = atom(null, (get, set, config: Configurations
   set(employmentAtom, employment);
   const languages = transformLanguages(config.languages);
   set(languagesAtom, languages);
-  const areas = getAreaInfo.map((item: any) => ({ label: item.label, value: item.key }));
+  const areas = getAreaInfo.map((item) => ({ label: item.label, value: item.key }));
   set(areaFilterAtom, areas);
 
   const initialState = paramsToState(new URLSearchParams(window.location.search), {

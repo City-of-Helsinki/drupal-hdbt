@@ -103,6 +103,13 @@ import LocalStorageManager from './localStorageManager';
       }
 
       function showSurvey() {
+        // Wait until an open modal dialog is closed.
+        const modal = document.querySelector('dialog:modal');
+        if (modal) {
+          modal.addEventListener('close', showSurvey, { once: true });
+          return;
+        }
+
         const { uuid } = survey.dataset;
         const hiddenSurveys = storageManager.getValue(surveyKey) || [];
         const shouldShowSurvey = !uuid || !hiddenSurveys.includes(uuid);
