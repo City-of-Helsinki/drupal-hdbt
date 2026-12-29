@@ -1,6 +1,4 @@
-import LocalStorageManager from './localStorageManager';
-
-((Drupal) => {
+((Drupal, LocalStorageManager) => {
   Drupal.behaviors.closableAnnouncements = {
     attach: function attach() {
       const ANNOUCEMENT = 'js-announcement';
@@ -86,4 +84,4 @@ import LocalStorageManager from './localStorageManager';
       enableAnnouncementClosing();
     },
   };
-})(Drupal);
+})(Drupal, Drupal.LocalStorageManager);
