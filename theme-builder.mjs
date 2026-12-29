@@ -30,7 +30,6 @@ const jsFiles = globSync('src/js/**/*.js', {
     'src/js/helfi-accordion.js',
     'src/js/accordion/state.js',
     'src/js/accordion/translations.js',
-    'src/js/localStorageManager.js',
   ],
 }).reduce((acc, file) => ({
   ...acc, [path.parse(file).name]: file
