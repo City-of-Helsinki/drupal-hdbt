@@ -1679,10 +1679,6 @@ msgctxt "Events search: Fetch failed message"
 msgid "Failed to fetch events. You can reload the page or try again later."
 msgstr "Tapahtumien hakeminen epäonnistui. Vot ladata sivun uudelleen tai palata takaisin myöhemmin"
 
-msgctxt "Language toast"
-msgid "Close the popup"
-msgstr "Sulje ponnahdusikkuna"
-
 msgctxt "Event search: target group label"
 msgid "Age group"
 msgstr "Ikäryhmä"
