@@ -46,6 +46,8 @@ html:not(.js) .helfi-search {
 // React version adjustments.
 .hdbt-search--react__input-wrapper .hdbt-search-suggestions {
   left: -2px;
+  margin: 0; // Override margin coming from HDS.
+  position: absolute; // Override position relative coming from HDS.
   top: 100%;
   width: calc(100% + 4px);
 }
@@ -63,31 +65,24 @@ html:not(.js) .helfi-search {
 }
 
 .hdbt-search-suggestions__option {
-  margin-block-start: 0; 
-}
-
-.hdbt-search-suggestions__option__button {
   @include font('body');
-  background: none;
-  border: 0;
+  color: $color-black-90;
   cursor: pointer;
-  display: block;
+  margin-block-start: 0;
   padding: $spacing-half $spacing;
-  text-align: left;
-  width: 100%;
 
   &:hover {
     background-color: $color-black;
     color: $color-white;
   }
+}
 
-  &:focus {
-    outline: 2px solid $color-black;
-    outline-offset: -4px;
-  }
+.hdbt-search-suggestions__option--active {
+  outline: 2px solid $color-black;
+  outline-offset: -$spacing-quarter;
 
-  &:focus:hover {
+  &:hover {
     outline-color: $color-white;
-    outline-width: 1px;  
+    outline-width: 1px;
   }
 }
