@@ -2067,7 +2067,11 @@ msgstr "Beställ sökvakten"
 
 msgctxt "AI Summary"
 msgid "Page in summary"
-msgstr "Sammanfattning av sidan"
+msgstr "Kortversion"
+
+msgctxt "AI Summary"
+msgid "Article in summary"
+msgstr "Kortversion"
 
 msgctxt "AI Summary"
 msgid "Open more information on the summary"

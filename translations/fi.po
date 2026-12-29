@@ -2068,6 +2068,10 @@ msgid "Page in summary"
 msgstr "Sivu tiivistettynä"
 
 msgctxt "AI Summary"
+msgid "Article in summary"
+msgstr "Juttu tiivistettynä"
+
+msgctxt "AI Summary"
 msgid "Open more information on the summary"
 msgstr "Avaa lisätietoa tiivistelmästä"
 
