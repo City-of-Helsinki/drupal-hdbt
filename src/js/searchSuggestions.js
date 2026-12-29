@@ -47,12 +47,14 @@
         let activeIndex = -1;
         const getOptions = () => list.querySelectorAll('[role="option"]');
 
+        // Only the class and aria-activedescendant follow the highlight.
+        // aria-selected stays false (nothing is selected until Enter or a
+        // click) and toggling it too makes VoiceOver announce the option twice,
+        // cutting off the first reading.
         const setActive = (index) => {
           const options = getOptions();
           options.forEach((option, i) => {
-            const active = i === index;
-            option.classList.toggle(ACTIVE_CLASS, active);
-            option.setAttribute('aria-selected', active ? 'true' : 'false');
+            option.classList.toggle(ACTIVE_CLASS, i === index);
           });
           activeIndex = options[index] ? index : -1;
 
