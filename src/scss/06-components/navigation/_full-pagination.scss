@@ -78,3 +78,61 @@ $-button-height: 2px + $spacing + get-font-size('button', $unremify: true) * 1.1
     --color-focus-outline: #{$color-black}; // Theming the hds-pager to use Hel.fi brand color scheme.
   }
 }
+
+// The React pager is rendered with the hds-react Pagination component. 
+// The selectors above do not apply to it so it is targetted via the hdbt-pagination class.
+// This class is doubled to beat the styles hds-react injects at runtime.
+.hdbt-pagination.hdbt-pagination {
+  --button-height: 56px; // This is the same value as min-size variable in HDS button. 
+  --active-page-background-color: #{$color-black};
+
+  // Make sure the clickable area is tall enough to meet the minimum height requirement for the WCAG AAA standard.
+  --link-height: #{$wcag-touch-target-size-aaa};
+
+  @include font('body');
+  font-weight: $font-weight-bold; // The body font doesn't have enough font weight so set it again here.
+  margin-block-start: $spacing-double; // Spacing for pager element needs to be added since hds doesn't set these values.
+
+  @include breakpoint($breakpoint-m) {
+    margin-block-start: $spacing-quadruple;
+  }
+
+  &::before {
+    @include font('button');
+    line-height: var(--button-height);
+    padding-left: 34px; // 8px gap + 2px button border + 8px button padding + 16px span padding
+    padding-right: 46px; // 4px gap + 24px icon + 8px icon margin + 8px button padding + 2px button border
+    transform: scaleY(-1); // Helps debugging text position
+  }
+
+  button {
+    --padding-horizontal: #{$spacing};
+
+    @include font('button');
+
+    &:focus,
+    &:focus-visible {
+      border-color: transparent;
+      outline-color: $color-black;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  ul li {
+    margin-block-start: 0;
+
+    > a,
+    > span {
+      border-radius: 22px; // The HDS button radius is 21px but it is not quite round.
+      min-width: var(--link-height); // This is different from hds since we are using border-box sizing and not content-box.
+
+      &:focus,
+      &:active {
+        --color-focus-outline: #{$color-black}; // Theming the hds-pager to use Hel.fi brand color scheme.
+      }
+    }
+  }
+}

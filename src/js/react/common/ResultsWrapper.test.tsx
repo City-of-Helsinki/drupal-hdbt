@@ -30,7 +30,7 @@ const dataWith = (
 const headerOf = (container: HTMLElement) => container.querySelector('.hdbt-search--react__results--title');
 
 const pageLink = (container: HTMLElement, page: string) =>
-  Array.from(container.querySelectorAll('.hds-pagination__item-link')).find((el) => el.textContent === page) as Element;
+  Array.from(container.querySelectorAll('.hdbt-pagination li > *')).find((el) => el.textContent === page) as Element;
 
 describe('ResultsWrapper', () => {
   afterEach(() => {
@@ -72,18 +72,18 @@ describe('ResultsWrapper', () => {
     expect(getByText('2 results')).toBeTruthy();
     expect(getByText('Item a')).toBeTruthy();
     expect(getByText('Item b')).toBeTruthy();
-    expect(container.querySelector('.hds-pagination')).not.toBeNull();
+    expect(container.querySelector('.hdbt-pagination')).not.toBeNull();
   });
 
   test('adds a trailing page when the total does not divide evenly', () => {
     const { container } = render(<ResultsWrapper {...baseProps} data={dataWith([{ _id: 'a' }], 25)} />);
-    const numbers = Array.from(container.querySelectorAll('.hds-pagination__item-link')).map((el) => el.textContent);
+    const numbers = Array.from(container.querySelectorAll('.hdbt-pagination li > *')).map((el) => el.textContent);
     expect(numbers[numbers.length - 1]).toBe('3');
   });
 
   test('reads the total from the object form of hits.total', () => {
     const { container } = render(<ResultsWrapper {...baseProps} data={dataWith([{ _id: 'a' }], { value: 25 })} />);
-    const numbers = Array.from(container.querySelectorAll('.hds-pagination__item-link')).map((el) => el.textContent);
+    const numbers = Array.from(container.querySelectorAll('.hdbt-pagination li > *')).map((el) => el.textContent);
     expect(numbers[numbers.length - 1]).toBe('3');
   });
 
