@@ -86,6 +86,31 @@ function useNotificationMethod(enabledMethods: NotificationMethod[]) {
   return [notificationMethod, setNotificationMethod, showEmail, showPhone, showRadioButtons] as const;
 }
 
+/**
+ * Gets the message for a subscription request that failed.
+ *
+ * @param status - The response status, or null when no response was received.
+ */
+const getSubmitErrorMessage = (status: number | null): string => {
+  if (status === null || [502, 503, 504].includes(status)) {
+    return Drupal.t(
+      'The search alert service is temporarily unavailable. Please try again later.',
+      {},
+      { context: 'Search monitor' },
+    );
+  }
+
+  if (status === 429) {
+    return Drupal.t(
+      'You have tried to subscribe too many times. Please try again later.',
+      {},
+      { context: 'Search monitor' },
+    );
+  }
+
+  return Drupal.t('Search alert subscription failed. Please try again.', {}, { context: 'Search monitor' });
+};
+
 const toBase64UTF8 = (str: string): string => {
   const utf8Bytes = new TextEncoder().encode(str);
   return btoa(String.fromCharCode(...utf8Bytes));
@@ -120,6 +145,7 @@ const SearchMonitor = ({
     setSubmittedQuery(null);
   }
   const [errorMessages, setErrorMessages] = useState<string[]>([]);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isFormVisible, setIsFormVisible] = useState<boolean>(false);
 
   // Open dialog on openHash link click without modifying the URL.
@@ -141,6 +167,7 @@ const SearchMonitor = ({
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    setSubmitError(null);
 
     if (errors && Object.keys(errors).length > 0) {
       setErrors({ ...errors, allVisible: true });
@@ -191,15 +218,17 @@ const SearchMonitor = ({
       }
 
       if (!response.ok) {
-        setErrorMessages([
-          Drupal.t('Search alert subscription failed. Please try again.', {}, { context: 'Search monitor' }),
-        ]);
+        setErrorMessages([]);
+        setSubmitError(getSubmitErrorMessage(response.status));
         return;
       }
 
       // Release submit locks and show success page
       setSubmittedQuery(elasticQuery);
       setErrorMessages([]);
+    } catch {
+      setErrorMessages([]);
+      setSubmitError(getSubmitErrorMessage(null));
     } finally {
       submitButton?.removeAttribute('disabled');
     }
@@ -439,6 +468,19 @@ const SearchMonitor = ({
                         <li key={msg}>{msg}</li>
                       ))}
                     </ul>
+                  </Notification>
+                )}
+
+                {submitError && (
+                  <Notification
+                    autofocus
+                    className='hdbt-search__search-monitor__error'
+                    label={Drupal.t('Subscription failed', {}, { context: 'Search monitor' })}
+                    size={NotificationSize.Medium}
+                    type='error'
+                    notificationAriaLabel={errorAriaLabel}
+                  >
+                    {submitError}
                   </Notification>
                 )}
 

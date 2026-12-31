@@ -18,6 +18,7 @@ const hit = (i: number, withNumber = true): Hit => ({
 
 const mockFetch = (hits: Hit[], total = hits.length) => {
   const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => ({
+    ok: true,
     json: async () => ({ hits: { total: { value: total, relation: 'eq' }, hits } }),
   }));
   globalThis.fetch = fetchMock as unknown as typeof fetch;

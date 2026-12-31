@@ -195,7 +195,15 @@ const ResultsList = ({ data, error, isValidating }: ResultsListProps) => {
   }
 
   if (error) {
-    return <ResultsError error={error} ref={scrollTarget} />;
+    // The search monitor stays available: the subscribe buttons on the page
+    // open its dialog, and the dialog tells if the subscription fails too.
+    return (
+      <div className='hdbt-search--react__results'>
+        <ResultsError error={error} ref={scrollTarget} />
+        <div ref={dialogTargetRef} />
+        {searchMonitor && <div className='hdbt-search--react__result-top-area-item'>{searchMonitor}</div>}
+      </div>
+    );
   }
 
   if (!data?.hits?.hits?.length) {
