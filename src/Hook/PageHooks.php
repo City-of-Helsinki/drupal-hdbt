@@ -11,6 +11,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Theme\ThemeManagerInterface;
 use Drupal\Core\Url;
 use Drupal\helfi_api_base\GlobalUrl;
+use Drupal\helfi_api_base\Language\DefaultLanguageResolverInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -24,6 +25,7 @@ final readonly class PageHooks {
     private ThemeManagerInterface $themeManager,
     #[Autowire(service: 'router.admin_context')]
     private AdminContext $adminContext,
+    private DefaultLanguageResolverInterface $defaultLanguageResolver,
   ) {}
 
   /**
@@ -69,21 +71,7 @@ final readonly class PageHooks {
     // without global navigation being enabled.
     $variables['use_search_block'] = _hdbt_use_global_navigation(TRUE);
 
-    // Check that language switcher is added to the header branding.
-    if (isset($variables['page']['header_branding'])) {
-      // Attach mobile language switcher library.
-      $variables['#attached']['library'][] = 'hdbt/mobile-language-switcher';
-      $variables['use_language_switcher_block'] = array_filter(
-        array_keys($variables['page']['header_branding']
-      ), function ($key) {
-        return str_contains((string) $key, 'language_switcher');
-      });
-      if ($variables['use_language_switcher_block']) {
-        $variables['#attached']['drupalSettings']['hdbt']['language_toast_dropdown'] = TRUE;
-        $variables['#attached']['drupalSettings']['hdbt']['current_language'] = $variables['language']->getId();
-        $variables['#attached']['library'][] = 'hdbt/language-toast';
-      }
-    }
+    $this->addLanguageSwitcher($variables);
 
     // Check if the otherlangs block is added to header branding.
     // Notice that the block machine name needs to be exactly same as here.
@@ -110,6 +98,31 @@ final readonly class PageHooks {
     if (!$this->adminContext->isAdminRoute()) {
       $variables['#attached']['library'][] = 'hdbt/search-fragment-highlight';
     }
+  }
+
+  /**
+   * Adds the variables and libraries of the language switcher.
+   *
+   * @phpstan-param array<string, mixed> $variables
+   */
+  private function addLanguageSwitcher(array &$variables): void {
+    if (!isset($variables['page']['header_branding'])) {
+      return;
+    }
+
+    $variables['#attached']['library'][] = 'hdbt/mobile-language-switcher';
+    $variables['use_language_switcher_block'] = array_any(
+      array_keys($variables['page']['header_branding']),
+      static fn (string|int $key): bool => str_contains((string) $key, 'language_switcher'),
+    );
+
+    if (!$variables['use_language_switcher_block']) {
+      return;
+    }
+
+    $variables['language_toasts'] = $this->defaultLanguageResolver->getDefaultLanguages();
+    $variables['#attached']['drupalSettings']['hdbt']['language_toasts'] = $variables['language_toasts'];
+    $variables['#attached']['library'][] = 'hdbt/language-toast';
   }
 
 }

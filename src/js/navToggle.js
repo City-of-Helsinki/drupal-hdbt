@@ -33,18 +33,9 @@ import { close, open } from './nav-toggle/toggleWidgets';
         brandingElements.CssMenuDropdownDropdown = 'cssmenu';
       }
 
-      if (settings.hdbt.language_toast_dropdown) {
-        const currentLanguage = settings.hdbt.current_language;
-        const supportedLanguages = ['fi', 'sv', 'en'];
-
-        supportedLanguages.forEach((language) => {
-          if (language !== currentLanguage) {
-            // The charAt(0).toUpperCase().slice(1) here capitalizes the first letter.
-            const key = `LanguageToast${language.charAt(0).toUpperCase()}${language.slice(1)}`;
-            brandingElements[key] = `language-toast--${language}`;
-          }
-        });
-      }
+      settings.hdbt.language_toasts?.forEach((langcode) => {
+        brandingElements[`LanguageToast-${langcode}`] = `language-toast--${langcode}`;
+      });
 
       // Checks if an element has scrollable overflow in either direction.
       const isScrollable = (element) =>
