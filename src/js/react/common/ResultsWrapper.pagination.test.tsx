@@ -54,7 +54,7 @@ const SearchApp = () => {
 };
 
 const clickPage = (page: string) => {
-  const link = Array.from(document.querySelectorAll('.hds-pagination__item-link')).find(
+  const link = Array.from(document.querySelectorAll('.hdbt-pagination li > *')).find(
     (el) => el.textContent === page,
   ) as HTMLElement;
   fireEvent.click(link);
