@@ -1,0 +1,51 @@
+{#
+/**
+ * @file
+ * Language switcher item for a language the page is not available in.
+ *
+ * Available variables:
+ * - lang: The language code.
+ * - label: The language name.
+ * - toast: The toast texts and link, in the language of the item.
+ */
+#}
+
+{% set button_wrapper_classes = ['nav-toggle--language-toast', 'nav-toggle--language-toast--' ~ lang] %}
+{% set anchor_button_classes = ['is-disabled', 'has-toast'] %}
+{% set dropdown_wrapper_classes = ['nav-toggle-dropdown--language-toast', 'nav-toggle-dropdown--language-toast--' ~ lang] %}
+{% set dropdown_id = 'language-toast--' ~ lang ~ '-dropdown' %}
+<span class="language-link__wrapper language-link__wrapper--{{ lang }}">
+  {% embed "@hdbt/navigation/nav-toggle-button.twig" with {
+    modifier_class: button_wrapper_classes,
+    button_modified: anchor_button_classes,
+    controls: dropdown_id,
+    js_target: 'js-language-toast--' ~ lang ~ '-button',
+    open_label: label,
+    button_language: lang,
+  } %}
+  {% endembed %}
+  {% embed "@hdbt/navigation/nav-toggle-dropdown.twig" with {
+    id: dropdown_id,
+    modifier_class: dropdown_wrapper_classes,
+    js_target: 'js-language-toast--' ~ lang ~ '-dropdown',
+  } %}
+    {% block content %}
+      {% include '@hdbt/misc/toast.twig' with {
+        id: 'language-toast--' ~ lang,
+        aria_label: label,
+        text: toast.toast_text,
+        link: {
+          title: toast.toast_link_title,
+          url: toast.toast_link_url,
+        },
+        close_label: toast.toast_close_button,
+        close_attributes: create_attribute({
+          'class': ['js-language-toast--' ~ lang ~ '-button'],
+          'aria-expanded': 'false',
+          'aria-controls': dropdown_id,
+        }),
+        lang: lang,
+      } %}
+    {% endblock %}
+  {% endembed %}
+</span>
