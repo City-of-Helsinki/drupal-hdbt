@@ -33,12 +33,12 @@
       {% include '@hdbt/misc/toast.twig' with {
         id: 'language-toast--' ~ lang,
         aria_label: label,
-        text: toast.toast_text,
+        text: toast.text,
         link: {
-          title: toast.toast_link_title,
-          url: toast.toast_link_url,
+          title: toast.link_title,
+          url: toast.link_url,
         },
-        close_label: toast.toast_close_button,
+        close_label: toast.close_label,
         close_attributes: create_attribute({
           'class': ['js-language-toast--' ~ lang ~ '-button'],
           'aria-expanded': 'false',

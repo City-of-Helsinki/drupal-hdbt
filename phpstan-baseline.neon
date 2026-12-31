@@ -109,12 +109,6 @@ parameters:
 			path: hdbt.theme
 
 		-
-			message: '#^Function hdbt_preprocess_links__language_block\(\) has parameter \$variables with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: hdbt.theme
-
-		-
 			message: '#^Function hdbt_preprocess_maintenance_page\(\) has parameter \$variables with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1

@@ -2,45 +2,30 @@
   <div {{ attributes.addClass('language-switcher', 'js-language-switcher') }}>
     <div class="language-links">
       {% for item in links %}
-        {% set language_link = '' %}
-        {% set lang = item.link['#options']['#abbreviation'] %}
-        {% set untranslated = item.link['#options']['#untranslated'] %}
-        {% set nolink = item.link['#options']['#nolink'] %}
-        {% set is_alternative_language = not item.link['#options']['#primary_language'] %}
-        {% set classes = ['language-link'] %}
-        {% set ariaCurrent = null %}
-        {% set exists = false %}
-
-        {# Check if link is part of alternative menu and set class accordingly. #}
-        {% set classes = classes|merge([is_alternative_language ? 'is-alternative' : '']) %}
-
-        {% if not untranslated and not is_alternative_language and lang != language.id %}
-          {% set exists = true %}
-        {% elseif lang == language.id and not nolink %}
-          {% set exists = true %}
-          {% set ariaCurrent = create_attribute({'aria-current': 'true'}) %}
-          {% set classes = classes|merge(['is-disabled']) %}
-        {% endif %}
-
-        {% if exists %}
+        {# Alternative languages are shown only when current, since they cause trouble in the layout. #}
+        {% if item.state == 'current' or (item.state == 'link' and not item.is_alternative) %}
+          {% set link_attributes = create_attribute({
+            'class': [
+              'language-link',
+              item.is_alternative ? 'is-alternative',
+              item.state == 'current' ? 'is-disabled',
+            ],
+            'href': item.link['#url'].toString(),
+            'lang': item.langcode,
+          }) %}
+          {% if item.state == 'current' %}
+            {% set link_attributes = link_attributes.setAttribute('aria-current', 'true') %}
+          {% endif %}
           <span class="language-link__wrapper">
-            <a
-              {{ create_attribute({'class': classes}) }}
-              {{ create_attribute({'href': item.link['#url'].toString()}) }}
-              {{ create_attribute({'lang': lang}) }}
-              {{ ariaCurrent }}
-            >{{ item.text|capitalize }}
-            </a>
+            <a{{ link_attributes }}>{{ item.text|capitalize }}</a>
           </span>
-        {# Hide the alterative languages from the html structure since they cause all sorts of trouble in the layout. #}
-        {% elseif not is_alternative_language %}
+        {% elseif item.toast %}
           {% include '@hdbt/navigation/language-toast.html.twig' with {
-            lang: lang,
+            lang: item.langcode,
             label: item.text|capitalize,
-            toast: toast_languages[lang],
+            toast: item.toast,
           } only %}
         {% endif %}
-
       {% endfor %}
     </div>
   </div>
