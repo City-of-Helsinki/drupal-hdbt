@@ -133,12 +133,6 @@ parameters:
 			path: hdbt.theme
 
 		-
-			message: '#^Function hdbt_preprocess_page\(\) has parameter \$variables with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: hdbt.theme
-
-		-
 			message: '#^Function hdbt_preprocess_pager\(\) has parameter \$variables with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -345,12 +339,6 @@ parameters:
 		-
 			message: '#^Instanceof between Drupal\\helfi_api_base\\Environment\\Project and Drupal\\helfi_api_base\\Environment\\Project will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
-			count: 1
-			path: hdbt.theme
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, int\|string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: hdbt.theme
 
